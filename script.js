@@ -112,6 +112,23 @@ photoInput.addEventListener("change", () => {
 portrait.addEventListener("error", () => { portrait.hidden = true; });
 portrait.addEventListener("load", () => { portrait.hidden = false; });
 
+// ── Project screenshot placeholders ───────────────────────────
+// When a project screenshot image fails to load, hide the <img>
+// so the styled placeholder beneath it becomes visible.
+document.querySelectorAll(".project-screenshot").forEach(img => {
+  const visual = img.closest(".project-visual");
+  const placeholder = visual?.querySelector(".project-screenshot-placeholder");
+  img.addEventListener("error", () => {
+    img.hidden = true;
+  });
+  img.addEventListener("load", () => {
+    img.hidden = false;
+    if (placeholder) placeholder.hidden = true;
+  });
+  // Handle images that are already broken at parse-time (empty src or 404)
+  if (img.complete && img.naturalWidth === 0) img.hidden = true;
+});
+
 // ── Scroll-reveal ─────────────────────────────────────────────
 const revealNodes = document.querySelectorAll(".section, .dashboard, .project-feature, .journey-step");
 

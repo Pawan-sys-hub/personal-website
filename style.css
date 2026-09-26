@@ -831,86 +831,65 @@ textarea {
   border: 1px solid #202d37;
 }
 
-/* Mock browser window visual */
+/* Project screenshot panel */
 .project-visual {
   min-height: 390px;
   position: relative;
   overflow: hidden;
-  display: grid;
-  place-items: center;
   background: radial-gradient(ellipse at 52% 48%, #155260 0, #102d37 48%, #101820 78%);
 }
 
-.project-window {
-  width: 75%;
-  height: 250px;
-  background: #f2f8f8;
-  box-shadow: 0 30px 65px #03080b8c;
-  transform: perspective(900px) rotateY(-8deg) rotateX(3deg);
-}
-
-.window-top {
-  height: 27px;
-  background: #dae7e8;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 10px;
-}
-
-.window-top span {
-  width: 5px;
-  height: 5px;
-  background: #68aaa7;
-  border-radius: 50%;
-}
-
-.window-top b {
-  margin-left: auto;
-  font: 7px var(--mono);
-  color: #46656a;
-}
-
-.window-content {
-  padding: 30px 28px;
-}
-
-.window-nav {
+/* Real screenshot — covers the full panel */
+.project-screenshot {
   width: 100%;
-  height: 8px;
-  background: linear-gradient(90deg, #55b9b1 0 16%, transparent 16% 44%, #bdccce 44% 54%, transparent 54% 64%, #bdccce 64% 74%, transparent 74% 84%, #bdccce 84%);
-  margin-bottom: 24px;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  display: block;
+  transition: transform .5s ease;
+  z-index: 1;
 }
 
-.window-title {
-  width: 60%;
-  height: 18px;
-  background: #153841;
-  margin-bottom: 13px;
+.project-feature:hover .project-screenshot {
+  transform: scale(1.04);
 }
 
-.window-row {
-  width: 85%;
-  height: 6px;
-  background: #b8c9c9;
-  margin: 8px 0;
-}
-
-.window-row.short {
-  width: 55%;
-}
-
-.window-cards {
+/* Placeholder shown when screenshot is missing or broken */
+.project-screenshot-placeholder {
+  position: absolute;
+  inset: 0;
   display: flex;
-  gap: 9px;
-  margin-top: 25px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  z-index: 0;
 }
 
-.window-cards i {
-  height: 54px;
-  flex: 1;
-  background: linear-gradient(140deg, #c0e5df, #e4efec);
-  border: 1px solid #d0e0de;
+.project-screenshot-placeholder span {
+  font-size: 40px;
+  color: var(--teal);
+  opacity: .55;
+}
+
+.project-screenshot-placeholder b {
+  font: 9px var(--mono);
+  letter-spacing: .2em;
+  color: #7baeb5;
+}
+
+.project-screenshot-placeholder small {
+  font-size: 10px;
+  color: #5a7e86;
+  line-height: 1.7;
+}
+
+.project-screenshot-placeholder code {
+  font-family: var(--mono);
+  color: var(--cyan);
+  opacity: .8;
 }
 
 .project-visual-index {

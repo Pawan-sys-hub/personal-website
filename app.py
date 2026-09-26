@@ -55,8 +55,11 @@ def contact():
             smtp.ehlo()
             smtp.login(username, password)
             smtp.send_message(message)
-    except (OSError, smtplib.SMTPException, ValueError):
-        app.logger.exception("Contact message delivery failed")
+    except smtplib.SMTPAuthenticationError:
+        app.logger.error("SMTP authentication failed — check SMTP_APP_PASSWORD in .env")
+        return jsonify(error="Your message could not be sent right now. Please try again later."), 502
+    except (OSError, smtplib.SMTPException, ValueError) as exc:
+        app.logger.exception("Contact message delivery failed: %s", exc)
         return jsonify(error="Your message could not be sent right now. Please try again later."), 502
     return jsonify(message="Thanks — your message has been sent."), 200
 
