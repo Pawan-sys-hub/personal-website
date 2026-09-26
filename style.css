@@ -287,44 +287,40 @@ textarea {
 
 /* ── Hero portrait art column ── */
 .hero-art {
-  height: 545px;
+  height: 580px;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.portrait-frame {
-  width: min(390px, 86%);
-  height: 430px;
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  border: 1px solid #5fe4df40;
-  background: linear-gradient(145deg, #102a33, #0d1722 62%, #15242b);
-  box-shadow: 0 20px 100px #36cac326;
-  animation: float 8s ease-in-out infinite;
-}
-
-/* Corner ring decorations */
-.portrait-frame::before,
-.portrait-frame::after {
-  content: '';
+/* Pulsing radial glow behind the circle */
+.portrait-glow {
   position: absolute;
-  z-index: 0;
-  border: 1px solid #61dcd633;
+  width: 380px;
+  height: 380px;
   border-radius: 50%;
-  width: 490px;
-  height: 490px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, #69e2df28 0%, #0f3d4a22 50%, transparent 70%);
+  animation: glow-pulse 4s ease-in-out infinite;
+  z-index: 0;
 }
 
-.portrait-frame::after {
-  width: 400px;
-  height: 400px;
-  border-color: #61dcd61a;
+/* ── CIRCLE portrait frame ── */
+.portrait-frame {
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  border: 3px solid #69e2df60;
+  background: linear-gradient(145deg, #102a33, #0d1722 62%, #15242b);
+  box-shadow:
+    0 0 0 6px #69e2df12,
+    0 0 0 12px #69e2df08,
+    0 20px 80px #36cac330,
+    0 0 120px #69e2df18;
+  animation: float 8s ease-in-out infinite;
 }
 
 /* Actual portrait photo */
@@ -332,14 +328,17 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center top;
   position: absolute;
   z-index: 2;
+  border-radius: 50%;
 }
 
 /* Placeholder shown when no photo is loaded */
 .portrait-placeholder {
   position: absolute;
   inset: 0;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -349,13 +348,13 @@ textarea {
 }
 
 .portrait-placeholder>span {
-  width: 160px;
-  height: 160px;
+  width: 120px;
+  height: 120px;
   border: 1px solid #73e5db70;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 60px;
+  font-size: 44px;
   letter-spacing: -.1em;
   color: #85e8df;
   background: linear-gradient(145deg, #2b767341, #0d1924);
@@ -363,33 +362,34 @@ textarea {
 }
 
 .portrait-placeholder b {
-  margin-top: 24px;
-  font: 10px var(--mono);
+  margin-top: 18px;
+  font: 9px var(--mono);
   letter-spacing: .22em;
   color: #cde8e6;
 }
 
 .portrait-placeholder small {
-  font-size: 10px;
+  font-size: 9px;
   line-height: 1.6;
   color: #8197a1;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 /* Photo preview button */
 .photo-preview-button {
   position: absolute;
   z-index: 4;
-  bottom: 18px;
-  right: 18px;
+  bottom: 14px;
+  right: 4px;
   background: #071016df;
   border: 1px solid #427076;
   color: #a4e9e3;
-  padding: 8px 10px;
-  font: 9px var(--mono);
+  padding: 6px 9px;
+  font: 8px var(--mono);
   letter-spacing: .07em;
   cursor: pointer;
   transition: background .2s;
+  border-radius: 4px;
 }
 
 .photo-preview-button:hover {
@@ -397,18 +397,99 @@ textarea {
 }
 
 .photo-preview-button span {
-  padding-left: 8px;
+  padding-left: 6px;
 }
 
-/* Orbital ring around portrait */
-.portrait-orbit {
+/* ── Orbital rings ── */
+.orbit-ring {
   position: absolute;
-  width: 470px;
-  height: 470px;
-  border: 1px solid #65e7df26;
   border-radius: 50%;
-  transform: rotateX(69deg) rotate(-24deg);
-  animation: spin-slow 40s linear infinite;
+  border: 1px solid #65e7df20;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.orbit-ring-1 {
+  width: 420px;
+  height: 420px;
+  border-color: #69e2df28;
+  transform: rotateX(70deg) rotate(0deg);
+  animation: orbit-spin-1 14s linear infinite;
+}
+
+.orbit-ring-2 {
+  width: 500px;
+  height: 500px;
+  border-color: #31bdb920;
+  transform: rotateX(65deg) rotate(45deg);
+  animation: orbit-spin-2 22s linear infinite;
+}
+
+.orbit-ring-3 {
+  width: 590px;
+  height: 590px;
+  border-color: #69e2df14;
+  transform: rotateX(60deg) rotate(-30deg);
+  animation: orbit-spin-3 34s linear infinite;
+}
+
+/* Glowing dot riding each ring */
+.orbit-dot {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 12px #69e2dfcc, 0 0 24px #69e2df66;
+}
+
+.orbit-ring-2 .orbit-dot {
+  background: #80f0f0;
+  box-shadow: 0 0 10px #80f0f0cc, 0 0 20px #80f0f060;
+}
+
+.orbit-ring-3 .orbit-dot {
+  width: 7px;
+  height: 7px;
+  background: #31bdb9;
+  box-shadow: 0 0 10px #31bdb9cc;
+}
+
+/* ── Floating skill badges ── */
+.float-badge {
+  position: absolute;
+  z-index: 4;
+  background: #0e1c28ee;
+  border: 1px solid #69e2df40;
+  color: #7ee8e5;
+  font: 10px var(--mono);
+  letter-spacing: .08em;
+  padding: 7px 13px;
+  border-radius: 20px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px #00000040, 0 0 12px #69e2df18;
+  white-space: nowrap;
+}
+
+.badge-1 {
+  top: 14%;
+  left: -2%;
+  animation: badge-float 5s ease-in-out infinite;
+}
+
+.badge-2 {
+  top: 14%;
+  right: -2%;
+  animation: badge-float 6s ease-in-out infinite 1s;
+}
+
+.badge-3 {
+  bottom: 18%;
+  left: 0%;
+  animation: badge-float 7s ease-in-out infinite 0.5s;
 }
 
 /* Caption and scroll hint */
@@ -1358,18 +1439,33 @@ textarea {
   }
 
   .hero-art {
-    height: 420px;
+    height: 460px;
     margin: 8px 0 20px;
   }
 
   .portrait-frame {
-    width: 74%;
-    height: 350px;
+    width: 260px;
+    height: 260px;
   }
 
-  .portrait-orbit {
-    width: 360px;
-    height: 360px;
+  .orbit-ring-1 {
+    width: 330px;
+    height: 330px;
+  }
+
+  .orbit-ring-2 {
+    width: 400px;
+    height: 400px;
+  }
+
+  .orbit-ring-3 {
+    width: 460px;
+    height: 460px;
+  }
+
+  .float-badge {
+    font-size: 9px;
+    padding: 5px 10px;
   }
 
   .hero-scroll {
@@ -1545,7 +1641,27 @@ textarea {
   }
 
   .portrait-frame {
-    width: 85%;
+    width: 220px;
+    height: 220px;
+  }
+
+  .orbit-ring-1 {
+    width: 280px;
+    height: 280px;
+  }
+
+  .orbit-ring-2 {
+    width: 330px;
+    height: 330px;
+  }
+
+  .orbit-ring-3 {
+    width: 375px;
+    height: 375px;
+  }
+
+  .float-badge {
+    display: none;
   }
 
   .intro-items article {
@@ -1558,6 +1674,82 @@ textarea {
 
   .dashboard-live {
     font-size: 8px;
+  }
+}
+
+/* ══════════════════════════════════
+   KEYFRAME ANIMATIONS
+══════════════════════════════════ */
+
+/* Floating portrait */
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Orbital ring spins */
+@keyframes orbit-spin-1 {
+  from {
+    transform: rotateX(70deg) rotate(0deg);
+  }
+
+  to {
+    transform: rotateX(70deg) rotate(360deg);
+  }
+}
+
+@keyframes orbit-spin-2 {
+  from {
+    transform: rotateX(65deg) rotate(45deg);
+  }
+
+  to {
+    transform: rotateX(65deg) rotate(405deg);
+  }
+}
+
+@keyframes orbit-spin-3 {
+  from {
+    transform: rotateX(60deg) rotate(-30deg);
+  }
+
+  to {
+    transform: rotateX(60deg) rotate(330deg);
+  }
+}
+
+/* Floating badge bob */
+@keyframes badge-float {
+
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Pulsing glow */
+@keyframes glow-pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: .7;
+  }
+
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
   }
 }
 
