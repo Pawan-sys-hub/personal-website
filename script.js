@@ -15,7 +15,7 @@ const siteSettings = {
     },
     moda: {
       source: "https://github.com/Pawan-sys-hub/Moda-Shop.git",   // GitHub repository URL
-      demo: "",   // Live demo URL (optional)
+      demo: "https://youtu.be/cHeJZ9gPgvw",   // Live demo URL (optional)
     }
   },
 };
