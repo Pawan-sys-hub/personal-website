@@ -9,8 +9,8 @@ const siteSettings = {
     email: "",   // e.g. "pawanpokharel523@gmail.com"
   },
   projects: {
-    nayagri: {
-      source: "",   // GitHub repository URL
+    nagaric: {
+      source: "https://github.com/Pawan-sys-hub/Community-Issue-tracker-.git",   // GitHub repository URL
       demo: "",   // Live demo URL (optional)
     },
   },
