@@ -13,6 +13,10 @@ const siteSettings = {
       source: "https://github.com/Pawan-sys-hub/Community-Issue-tracker-.git",   // GitHub repository URL
       demo: "",   // Live demo URL (optional)
     },
+    moda: {
+      source: "https://github.com/Pawan-sys-hub/Moda-Shop.git",   // GitHub repository URL
+      demo: "",   // Live demo URL (optional)
+    }
   },
 };
 
