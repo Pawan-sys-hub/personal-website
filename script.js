@@ -16,6 +16,10 @@ const siteSettings = {
     moda: {
       source: "https://github.com/Pawan-sys-hub/Moda-Shop.git",   // GitHub repository URL
       demo: "https://youtu.be/cHeJZ9gPgvw",   // Live demo URL (optional)
+    },
+    "INDOOR PLANT": {
+      source: "https://github.com/Pawan-sys-hub/INDOORPLANT.git",   // GitHub repository URL
+      demo: "",   // Live demo URL (optional)
     }
   },
 };
