@@ -11,7 +11,7 @@ const siteSettings = {
   projects: {
     nagaric: {
       source: "https://github.com/Pawan-sys-hub/Community-Issue-tracker-.git",   // GitHub repository URL
-      demo: "",   // Live demo URL (optional)
+      demo: "https://youtu.be/l0J9IMWnrLk",   // Live demo URL (optional)
     },
     moda: {
       source: "https://github.com/Pawan-sys-hub/Moda-Shop.git",   // GitHub repository URL
@@ -19,7 +19,7 @@ const siteSettings = {
     },
     "INDOOR PLANT": {
       source: "https://github.com/Pawan-sys-hub/INDOORPLANT.git",   // GitHub repository URL
-      demo: "",   // Live demo URL (optional)
+      demo: "https://youtu.be/DafRq_cHyfA",   // Live demo URL (optional)
     }
   },
 };
