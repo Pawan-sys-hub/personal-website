@@ -1,19 +1,22 @@
 # Pawan Pokharel — Portfolio
 
 Source code for [pawan-pokharel.com.np](https://pawan-pokharel.com.np).
-It's a static website (HTML, CSS, JavaScript) plus a small **Flask** backend that sends contact-form messages through **Resend**.
+It's a static website (HTML, CSS, JavaScript) hosted on **GitHub Pages**.
+The contact form sends messages through **Web3Forms**, so no server is needed.
 
 ## Folder structure
 
 ```
 PERSONALWEBSITE/
-├── app.py              Flask server: serves public/ and handles POST /api/contact
-├── requirements.txt    Python packages
-├── .env.example        Template for secret settings (copy to .env)
-└── public/             Everything visitors can see — ONLY this folder is served
+├── .github/workflows/pages.yml   Publishes public/ to GitHub Pages on every push to main
+├── app.py              Optional local preview server (not used in production)
+├── requirements.txt    Python packages for app.py
+└── public/             Everything visitors can see — ONLY this folder is published
+    ├── CNAME           Custom domain for GitHub Pages
     ├── index.html      Page content and sections
     ├── style.css       Styles
-    ├── script.js       Menu, project cards, animations, contact form
+    ├── script.js       Menu, project cards, contact form (Web3Forms key is here)
+    ├── fx.js           Intro animation, neural-network hero, site-wide motion
     ├── data/
     │   └── projects.js ← edit this to add or change projects
     ├── assets/         Images (photo, project screenshots)
@@ -23,17 +26,12 @@ PERSONALWEBSITE/
 
 ## Run it locally
 
-Requires Python 3.10+.
+Any static file server works, for example:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env               # then add your RESEND_API_KEY and CONTACT_EMAIL
-python app.py                      # open http://127.0.0.1:5000
+cd public
+python3 -m http.server 8000        # open http://localhost:8000
 ```
-
-The site works without `.env`; only the contact form needs it.
 
 ## Add a project
 
@@ -46,10 +44,14 @@ The site works without `.env`; only the contact form needs it.
 
 Replace `public/cv/Pawan-Pokharel-CV.pdf` with the new PDF (keep the same file name).
 
-## Deploy (Render)
+## Deploy (GitHub Pages)
 
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app`
-- Environment variables: `RESEND_API_KEY`, `CONTACT_EMAIL`
+Push to `main`. The workflow in `.github/workflows/pages.yml` publishes the
+`public/` folder, and the site updates at https://pawan-pokharel.com.np within
+a minute or two. Progress is shown in the repo's **Actions** tab.
 
-If auto-deploy is on in Render, pushing to `main` redeploys the site.
+## Contact form
+
+Messages go through [Web3Forms](https://web3forms.com) to the inbox the access
+key was created for. To change the inbox, create a new key there and replace
+`WEB3FORMS_KEY` in `public/script.js`.

@@ -132,7 +132,10 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   revealNodes.forEach(node => revealObserver.observe(node));
 }
 
-// ── Contact form (sent to /api/contact in app.py) ─────────────
+// ── Contact form (sent by Web3Forms — https://web3forms.com) ──
+// The access key is public by design: it only lets this form send
+// messages to the inbox it was created for.
+const WEB3FORMS_KEY = "7cb50808-d58a-407a-9ac8-b3cd6e53b911";
 const form = document.querySelector("#contact-form");
 const note = document.querySelector("#form-note");
 
@@ -148,6 +151,12 @@ form.addEventListener("submit", async event => {
   const email = form.querySelector("#email").value.trim();
   const message = form.querySelector("#message").value.trim();
 
+  // Honeypot: bots fill the hidden "website" field, people never see it.
+  if (form.querySelector("[name=website]").value.trim()) {
+    form.reset();
+    return showNote("Thanks — your message has been sent.", "success");
+  }
+
   if (!name || !email || !message) {
     return showNote("Please fill in your name, email and message.", "error");
   }
@@ -160,13 +169,23 @@ form.addEventListener("submit", async event => {
   showNote("Sending your message…");
 
   try {
-    const response = await fetch("/api/contact", {
+    const response = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
-      body: new FormData(form),
-      headers: { Accept: "application/json" },
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: `Portfolio message from ${name}`,
+        from_name: "Pawan Pokharel — Portfolio",
+        name,
+        email,
+        replyto: email,
+        message,
+      }),
     });
     const result = await response.json();
-    if (!response.ok) throw new Error(result.error);
+    if (!response.ok || !result.success) {
+      throw new Error("Your message could not be sent right now. Please email me directly instead.");
+    }
 
     form.reset();
     showNote(result.message || "Thanks — your message has been sent.", "success");
