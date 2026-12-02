@@ -1,6 +1,31 @@
 // ── Year in footer ────────────────────────────────────────────
 document.querySelector("#year").textContent = new Date().getFullYear();
 
+// ── Light / dark theme toggle ─────────────────────────────────
+// The starting theme is set by the small script in <head>.
+const themeButton = document.querySelector(".theme-toggle");
+const themeColor = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  themeColor.content = theme === "dark" ? "#0b1120" : "#f8fafc";
+}
+
+applyTheme(document.documentElement.dataset.theme || "dark");
+
+themeButton.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("theme", next); } catch (e) { /* private mode: ignore */ }
+});
+
+// ── Navbar gets a bottom border once you scroll ───────────────
+const header = document.querySelector(".site-header");
+const updateHeader = () => header.classList.toggle("scrolled", window.scrollY > 8);
+updateHeader();
+window.addEventListener("scroll", updateHeader, { passive: true });
+
 // ── Mobile navigation toggle ──────────────────────────────────
 const menuButton = document.querySelector(".menu-toggle");
 const nav = document.querySelector(".nav-links");
@@ -8,6 +33,7 @@ const nav = document.querySelector(".nav-links");
 menuButton.addEventListener("click", () => {
   const open = menuButton.getAttribute("aria-expanded") !== "true";
   menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   nav.classList.toggle("open", open);
 });
 
@@ -16,6 +42,7 @@ nav.querySelectorAll("a").forEach(link =>
   link.addEventListener("click", () => {
     nav.classList.remove("open");
     menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "Open menu");
   })
 );
 
@@ -30,25 +57,27 @@ function el(tag, className, text) {
 }
 
 function linkButton(url, label, style) {
-  const a = el("a", "button " + style, label + " ");
+  const a = el("a", "button " + style, label);
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
-  a.append(el("span", "", "↗"));
   return a;
 }
 
 function projectCard(project) {
-  const card = el("article", "project-card");
+  const card = el("article", "card project-card");
 
-  const img = el("img", "project-card-image");
+  const imageBox = el("div", "project-image");
+  const img = el("img");
   img.src = project.image;
-  img.alt = `${project.title} — ${project.tagline}`;
+  img.alt = `Screenshot of ${project.title}`;
   img.loading = "lazy";
-  card.append(img);
+  img.decoding = "async";
+  imageBox.append(img);
+  card.append(imageBox);
 
-  const body = el("div", "project-card-body");
-  body.append(el("span", "section-kicker", project.tagline.toUpperCase()));
+  const body = el("div", "project-body");
+  body.append(el("span", "project-tagline", project.tagline));
   body.append(el("h3", "", project.title));
   body.append(el("p", "project-summary", project.summary));
 
@@ -56,14 +85,14 @@ function projectCard(project) {
   project.built.forEach(item => list.append(el("li", "", item)));
   body.append(list);
 
-  const tags = el("div", "skill-chips");
+  const tags = el("div", "tags");
   project.tags.forEach(tag => tags.append(el("span", "", tag)));
   body.append(tags);
 
   const actions = el("div", "project-actions");
-  if (project.live) actions.append(linkButton(project.live, "LIVE DEMO", "button-primary"));
-  if (project.video) actions.append(linkButton(project.video, "WATCH DEMO", project.live ? "button-secondary" : "button-primary"));
-  if (project.github) actions.append(linkButton(project.github, "GITHUB", "button-secondary"));
+  if (project.live) actions.append(linkButton(project.live, "Live Demo", "button-primary"));
+  if (project.video) actions.append(linkButton(project.video, "Watch Demo", project.live ? "button-secondary" : "button-primary"));
+  if (project.github) actions.append(linkButton(project.github, "GitHub", "button-secondary"));
   body.append(actions);
 
   card.append(body);
@@ -88,7 +117,7 @@ const sectionObserver = new IntersectionObserver(entries => {
 document.querySelectorAll("section[id]").forEach(s => sectionObserver.observe(s));
 
 // ── Fade sections in while scrolling ──────────────────────────
-const revealNodes = document.querySelectorAll(".section-head, .about-layout, .project-card, .skill-group, .journey-step, .contact-section");
+const revealNodes = document.querySelectorAll(".section-head, .about-layout, .project-card, .skill-group, .timeline-item, .contact-layout");
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   revealNodes.forEach(node => node.setAttribute("data-reveal", ""));

@@ -22,7 +22,7 @@ const PROJECTS = [
   {
     title: "MODA Shop",
     tagline: "AI-powered fashion e-commerce",
-    image: "assets/modafinalposter.jpg",
+    image: "assets/moda-shop.webp",
     summary:
       "A full-stack fashion store where customers browse, search and buy, with an AI shopping assistant for shoppers and an AI description writer for admins.",
     built: [
@@ -38,7 +38,7 @@ const PROJECTS = [
   {
     title: "NagrikSewa",
     tagline: "Community issue tracker",
-    image: "assets/nagaric-sewa.png",
+    image: "assets/nagriksewa.webp",
     summary:
       "A web platform where residents report local problems and follow them until they are fixed, helping citizens and local authorities work together.",
     built: [
@@ -54,7 +54,7 @@ const PROJECTS = [
   {
     title: "Indoor Plant Store",
     tagline: "Plant e-commerce",
-    image: "assets/indoor.png",
+    image: "assets/indoor-plant.webp",
     summary:
       "An online shop for buying indoor plants, with a smooth path from browsing to checkout.",
     built: [
