@@ -502,9 +502,57 @@ svg.filled {
 /* ── 7. About ────────────────────────────────────────────── */
 .about-layout {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: 1fr 1.05fr;
   gap: 56px;
-  align-items: start;
+  align-items: center;
+}
+
+/* 3D model box (the model itself is drawn by about-3d.js) */
+.about-visual {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 45% 35%, var(--accent-soft), transparent 65%),
+    var(--card);
+  overflow: hidden;
+}
+
+.about-visual canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  animation: fade-in 1s ease;
+}
+
+.about-visual-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 72px var(--mono);
+  color: var(--accent);
+  opacity: .45;
+}
+
+.about-visual.is-3d .about-visual-fallback {
+  display: none;
+}
+
+.about-visual-caption {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 1;
+  font: 500 12px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  pointer-events: none;
 }
 
 .about-copy p {
@@ -513,17 +561,17 @@ svg.filled {
 
 .fact-list {
   list-style: none;
-  margin: 0;
+  margin: 28px 0 0;
   padding: 0;
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
 
 .fact-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
+  display: grid;
+  gap: 2px;
+  padding: 14px 16px;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -531,13 +579,18 @@ svg.filled {
 
 .fact-list span {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .fact-list b {
   color: var(--heading);
   font-size: 15px;
-  text-align: right;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ── 8. Projects ─────────────────────────────────────────── */
@@ -939,6 +992,12 @@ svg.filled {
   .about-layout,
   .contact-layout {
     grid-template-columns: 1fr;
+  }
+
+  .about-visual {
+    max-width: 520px;
+    width: 100%;
+    justify-self: center;
   }
 
   .hero-photo {

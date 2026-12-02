@@ -164,28 +164,37 @@
         </div>
 
         <div class="about-layout">
-          <div class="about-copy">
-            <p>
-              I'm a BCA student from Nepal and a full-stack developer. I build complete web applications,
-              from the database and backend logic to the interface people use, mostly with Laravel, PHP and MySQL.
-            </p>
-            <p>
-              I'm especially interested in AI engineering: using AI where it genuinely helps users, and building it
-              safely. In MODA Shop I connected Google Gemini to a real product database so the shopping assistant
-              only recommends products that actually exist.
-            </p>
-            <p>
-              I'm looking for an internship or junior role where I can contribute to real products and keep growing
-              as a software and AI engineer.
-            </p>
+          <!-- 3D model is drawn here by about-3d.js -->
+          <div class="about-visual" id="about-3d" role="img"
+            aria-label="Animated 3D illustration: database, backend and frontend layers sending data up into an AI core">
+            <div class="about-visual-fallback" aria-hidden="true">&lt;/&gt;</div>
+            <span class="about-visual-caption" aria-hidden="true">full-stack → AI</span>
           </div>
 
-          <ul class="fact-list">
-            <li><span>Studying</span><b>BCA</b></li>
-            <li><span>Projects built</span><b>3 full-stack apps</b></li>
-            <li><span>AI work</span><b>Google Gemini integration</b></li>
-            <li><span>Based in</span><b>Nepal 🇳🇵</b></li>
-          </ul>
+          <div>
+            <div class="about-copy">
+              <p>
+                I'm a BCA student from Nepal and a full-stack developer. I build complete web applications,
+                from the database and backend logic to the interface people use, mostly with Laravel, PHP and MySQL.
+              </p>
+              <p>
+                I'm especially interested in AI engineering: using AI where it genuinely helps users, and building it
+                safely. In MODA Shop I connected Google Gemini to a real product database so the shopping assistant
+                only recommends products that actually exist.
+              </p>
+              <p>
+                I'm looking for an internship or junior role where I can contribute to real products and keep growing
+                as a software and AI engineer.
+              </p>
+            </div>
+
+            <ul class="fact-list">
+              <li><span>Studying</span><b>BCA</b></li>
+              <li><span>Projects built</span><b>3 full-stack apps</b></li>
+              <li><span>AI work</span><b>Google Gemini</b></li>
+              <li><span>Based in</span><b>Nepal 🇳🇵</b></li>
+            </ul>
+          </div>
         </div>
       </div>
     </section>
@@ -372,6 +381,7 @@
 
   <script src="data/projects.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="about-3d.js"></script>
 </body>
 
 </html>
