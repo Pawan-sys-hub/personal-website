@@ -9,7 +9,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-app = Flask(__name__, static_folder=".", static_url_path="")
+# Only files inside the "public" folder are visible to visitors.
+# app.py, .env and other project files stay private.
+app = Flask(__name__, static_folder="public", static_url_path="")
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
 
 limiter = Limiter(
@@ -21,7 +23,7 @@ limiter = Limiter(
 
 @app.get("/")
 def home():
-    return send_from_directory(".", "index.html")
+    return send_from_directory(app.static_folder, "index.html")
 
 
 @app.post("/api/contact")

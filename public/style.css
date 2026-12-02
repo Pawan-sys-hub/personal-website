@@ -1772,3 +1772,138 @@ textarea {
     transform: none;
   }
 }
+/* ══════════════════════════════════
+   PHASE 2 — NEW COMPONENTS
+   (hero title, project cards, skills grid, contact links)
+══════════════════════════════════ */
+.hero-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+/* Grey sections already have side padding — don't shrink them twice */
+.section-alt .page-width {
+  width: 100%;
+}
+
+/* Timeline: two columns (icon + text) */
+.journey-step {
+  grid-template-columns: 70px 1fr;
+}
+
+/* Project cards (built by script.js from data/projects.js) */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  background: #0e161e;
+  border: 1px solid #202d37;
+  overflow: hidden;
+}
+
+.project-card-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  display: block;
+  background: #102d37;
+}
+
+.project-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 24px;
+}
+
+.project-card h3 {
+  font-size: 24px;
+  letter-spacing: -.03em;
+  line-height: 1.25;
+  margin: 8px 0 10px;
+}
+
+.project-summary {
+  color: #b4c2c9;
+  font-size: 14px;
+  margin: 0 0 14px;
+}
+
+.project-built {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  color: #9eafb7;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.project-built li + li {
+  margin-top: 6px;
+}
+
+.project-card .skill-chips {
+  margin: 0 0 22px;
+}
+
+.project-card .project-actions {
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+
+.project-more {
+  margin: 32px 0 0;
+  text-align: center;
+}
+
+/* Skills: 4 groups in a grid */
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.skill-grid .skill-group h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.skill-grid .skill-chips {
+  margin: 0;
+}
+
+.skill-grid .skill-chips span,
+.project-card .skill-chips span {
+  font-size: 12px;
+}
+
+/* Contact links are now clickable */
+a.contact-direct:hover b {
+  color: var(--cyan);
+}
+
+@media (max-width: 700px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-card-body {
+    padding: 20px;
+  }
+
+  .hero-art {
+    height: 380px;
+  }
+
+  .journey-step {
+    grid-template-columns: 42px 1fr;
+  }
+}

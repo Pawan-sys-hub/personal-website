@@ -1,0 +1,70 @@
+// ─────────────────────────────────────────────────────────────
+// PROJECTS — the only place you need to edit to add a project.
+//
+// HOW TO ADD A PROJECT
+//   1. Put a screenshot in  public/assets/  (landscape, ~1200×750 px).
+//   2. Copy one { ... } block below, paste it where you want it in
+//      the list (order here = order on the website), and edit it.
+//   3. Leave a link as "" if you don't have it — that button hides.
+//
+// FIELDS
+//   title    Project name
+//   tagline  A few words saying what it is
+//   image    Path to the screenshot, e.g. "assets/my-project.png"
+//   summary  One sentence: what it does and who it is for
+//   built    2–3 bullets: what YOU built (start with a verb)
+//   tags     Technologies used
+//   live     URL of the running website ("Live Demo" button)
+//   video    URL of a demo video ("Watch Demo" button)
+//   github   URL of the source code ("GitHub" button)
+// ─────────────────────────────────────────────────────────────
+const PROJECTS = [
+  {
+    title: "MODA Shop",
+    tagline: "AI-powered fashion e-commerce",
+    image: "assets/modafinalposter.jpg",
+    summary:
+      "A full-stack fashion store where customers browse, search and buy, with an AI shopping assistant for shoppers and an AI description writer for admins.",
+    built: [
+      "AI shopping assistant: Google Gemini turns a customer's question into search filters, Laravel queries MySQL, and the reply uses only real products, so it never invents items.",
+      "AI product description generator in the admin panel, with human review before saving and a tone that adapts to the price.",
+      "Complete store: cart, wishlist, coupons, order tracking, eSewa (signed with HMAC-SHA256) and Cash on Delivery checkout, plus an admin dashboard with a sales chart.",
+    ],
+    tags: ["Laravel", "PHP", "MySQL", "Google Gemini API", "Bootstrap", "JavaScript"],
+    live: "",
+    video: "https://youtu.be/cHeJZ9gPgvw",
+    github: "https://github.com/Pawan-sys-hub/Moda-Shop",
+  },
+  {
+    title: "NagrikSewa",
+    tagline: "Community issue tracker",
+    image: "assets/nagaric-sewa.png",
+    summary:
+      "A web platform where residents report local problems and follow them until they are fixed, helping citizens and local authorities work together.",
+    built: [
+      "Issue reporting across 8 categories (roads, water, electricity, waste and more) with status tracking: pending → in progress → resolved.",
+      "Admin dashboard to manage issues and users, update statuses and view issue statistics.",
+      "PHP API endpoints for login, issues and users, with session authentication, user/admin roles and a MySQL database with activity logs.",
+    ],
+    tags: ["PHP", "MySQL", "JavaScript", "HTML", "CSS"],
+    live: "",
+    video: "https://youtu.be/l0J9IMWnrLk",
+    github: "https://github.com/Pawan-sys-hub/Community-Issue-tracker-",
+  },
+  {
+    title: "Indoor Plant Store",
+    tagline: "Plant e-commerce",
+    image: "assets/indoor.png",
+    summary:
+      "An online shop for buying indoor plants, with a smooth path from browsing to checkout.",
+    built: [
+      "Product catalogue with categories, shopping cart, orders and customer reviews.",
+      "eSewa payment integration with signed requests and success/failure handling.",
+      "Admin panel to manage products, orders, users and store settings.",
+    ],
+    tags: ["Laravel", "PHP", "MySQL", "Blade", "eSewa"],
+    live: "",
+    video: "https://youtu.be/DafRq_cHyfA",
+    github: "https://github.com/Pawan-sys-hub/INDOORPLANT",
+  },
+];
