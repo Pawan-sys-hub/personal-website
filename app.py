@@ -26,6 +26,11 @@ def home():
     return send_from_directory(app.static_folder, "index.html")
 
 
+@app.errorhandler(404)
+def not_found(error):
+    return send_from_directory(app.static_folder, "404.html"), 404
+
+
 @app.post("/api/contact")
 @limiter.limit("5 per hour")
 def contact():
