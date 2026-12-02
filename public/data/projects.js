@@ -52,11 +52,11 @@ const PROJECTS = [
     github: "https://github.com/Pawan-sys-hub/Community-Issue-tracker-",
   },
   {
-    title: "Indoor Plant Store",
+    title: "Indoor Plant Store -- AI",
     tagline: "Plant e-commerce",
     image: "assets/indoor-plant.webp",
     summary:
-      "An online shop for buying indoor plants, with a smooth path from browsing to checkout.",
+      "A full-stack e-commerce store for indoor plants, with an AI assistant to help customers find the right plant and an admin panel to manage products, orders and users.",
     built: [
       "Product catalogue with categories, shopping cart, orders and customer reviews.",
       "eSewa payment integration with signed requests and success/failure handling.",

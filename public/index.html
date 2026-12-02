@@ -52,6 +52,18 @@
       try { theme = localStorage.getItem("theme"); } catch (e) {}
       if (!theme) theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
       document.documentElement.dataset.theme = theme;
+      // Hide the page behind the intro animation until fx.js reveals it.
+      // Safety net: show the page anyway after 5 s if something fails.
+      var root = document.documentElement;
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        root.classList.add("is-loading");
+        setTimeout(function () {
+          if (root.classList.contains("is-loading")) {
+            root.classList.remove("is-loading");
+            root.classList.add("ready");
+          }
+        }, 5000);
+      }
     })();
   </script>
   <meta name="theme-color" content="#0b1120">
@@ -65,6 +77,40 @@
 </head>
 
 <body>
+  <!-- ═══════════════════ INTRO (about 3 s, drawn by fx.js) ═══════════════════ -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <canvas class="pl-canvas"></canvas>
+    <div class="pl-center">
+      <div class="pl-core">
+        <svg class="pl-rings" viewBox="0 0 200 200">
+          <circle class="ring r1" cx="100" cy="100" r="92" />
+          <circle class="ring r2" cx="100" cy="100" r="76" />
+          <circle class="ring r3" cx="100" cy="100" r="60" />
+          <g class="orbit o1"><circle cx="100" cy="8" r="4" /></g>
+          <g class="orbit o2"><circle cx="100" cy="24" r="3" /></g>
+          <g class="orbit o3"><circle cx="100" cy="40" r="2.5" /></g>
+        </svg>
+        <span class="pl-mark">&lt;/&gt;</span>
+      </div>
+      <p class="pl-name">PAWAN POKHAREL</p>
+      <ul class="pl-log">
+        <li><span>&gt;</span> init neural_core <b>ok</b></li>
+        <li><span>&gt;</span> load laravel · php · mysql <b>ok</b></li>
+        <li><span>&gt;</span> connect gemini_api <b>ok</b></li>
+        <li><span>&gt;</span> compile portfolio <b>ok</b></li>
+      </ul>
+      <div class="pl-progress">
+        <div class="pl-bar"><i></i></div>
+        <span class="pl-percent">000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient background, scroll progress and cursor glow (decoration only) -->
+  <div class="ambient" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor-glow" aria-hidden="true"></div>
+
   <a class="skip-link" href="#main">Skip to content</a>
 
   <!-- ═══════════════════ HEADER / NAV ═══════════════════ -->
@@ -108,6 +154,7 @@
 
     <!-- ═══════════════════ HERO ═══════════════════ -->
     <section class="hero" id="home">
+      <canvas class="hero-canvas" aria-hidden="true"></canvas>
       <div class="page-width hero-inner">
 
         <div class="hero-copy">
@@ -148,6 +195,7 @@
 
         <div class="hero-photo">
           <div class="photo-glow" aria-hidden="true"></div>
+          <div class="photo-orbit" aria-hidden="true"><i></i><i></i></div>
           <img src="assets/pawan-pokharel.webp" alt="Pawan Pokharel presenting at a podium" width="720" height="468"
             fetchpriority="high">
         </div>
@@ -381,6 +429,7 @@
 
   <script src="data/projects.js"></script>
   <script src="script.js"></script>
+  <script src="fx.js"></script>
   <script type="module" src="about-3d.js"></script>
 </body>
 

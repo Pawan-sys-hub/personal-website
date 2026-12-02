@@ -1057,3 +1057,456 @@ svg.filled {
     transform: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   17. MOTION & EFFECTS  (driven by fx.js)
+   Intro loader · neural hero background · ambient glow ·
+   scroll progress · card spotlight · entrance animations
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Intro loader ─────────────────────────────────────────── */
+.is-loading body {
+  overflow: hidden;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(34, 211, 238, .14), transparent 45%),
+    radial-gradient(circle at 50% 42%, rgba(167, 139, 250, .10), transparent 65%),
+    #060b16;
+  color: #e2e8f0;
+  clip-path: circle(150% at 50% 42%);
+  transition: clip-path .85s cubic-bezier(.7, 0, .2, 1);
+}
+
+.preloader.done {
+  clip-path: circle(0% at 50% 42%);
+  pointer-events: none;
+}
+
+/* Safety net if fx.js never runs: hide after 5 s */
+.preloader {
+  animation: pl-failsafe 0s 5.2s forwards;
+}
+
+@keyframes pl-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+.pl-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pl-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  transform: translateY(-20px);
+}
+
+.pl-core {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  display: grid;
+  place-items: center;
+  animation: pl-core-in .7s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.pl-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: none;
+  overflow: visible;
+}
+
+.pl-rings .ring {
+  fill: none;
+  stroke-width: 1.5;
+  transform-origin: 100px 100px;
+}
+
+.pl-rings .r1 {
+  stroke: rgba(34, 211, 238, .55);
+  stroke-dasharray: 120 40 20 40;
+  animation: spin 3s linear infinite;
+}
+
+.pl-rings .r2 {
+  stroke: rgba(167, 139, 250, .6);
+  stroke-dasharray: 60 30;
+  animation: spin 2.2s linear infinite reverse;
+}
+
+.pl-rings .r3 {
+  stroke: rgba(34, 211, 238, .35);
+  stroke-dasharray: 4 8;
+  animation: spin 5s linear infinite;
+}
+
+.pl-rings .orbit {
+  transform-origin: 100px 100px;
+}
+
+.pl-rings .orbit circle {
+  fill: #22d3ee;
+  filter: drop-shadow(0 0 6px #22d3ee);
+}
+
+.pl-rings .o1 { animation: spin 1.6s linear infinite; }
+.pl-rings .o2 { animation: spin 1.2s linear infinite reverse; }
+.pl-rings .o2 circle { fill: #a78bfa; filter: drop-shadow(0 0 6px #a78bfa); }
+.pl-rings .o3 { animation: spin .9s linear infinite; }
+
+.pl-mark {
+  font: 700 34px/1 var(--mono);
+  color: #22d3ee;
+  text-shadow: 0 0 18px rgba(34, 211, 238, .8), 0 0 42px rgba(34, 211, 238, .4);
+  animation: pl-breathe 1s ease-in-out infinite alternate;
+}
+
+.pl-name {
+  margin: 6px 0 0;
+  font: 600 13px/1 var(--mono);
+  letter-spacing: .5em;
+  padding-left: .5em;
+  color: #f8fafc;
+  animation: pl-fade-up .6s .15s both;
+}
+
+.pl-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 280px;
+  font: 400 12.5px/1.9 var(--mono);
+  color: #64748b;
+}
+
+.pl-log li {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity .25s, transform .25s;
+}
+
+.pl-log li.on {
+  opacity: 1;
+  transform: none;
+}
+
+.pl-log span {
+  color: #22d3ee;
+}
+
+.pl-log b {
+  float: right;
+  font-weight: 500;
+  color: #22c55e;
+}
+
+.pl-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 280px;
+  font: 500 12px/1 var(--mono);
+  color: #22d3ee;
+}
+
+.pl-bar {
+  flex: 1;
+  height: 2px;
+  background: rgba(148, 163, 184, .2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.pl-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #a78bfa, #22d3ee);
+  box-shadow: 0 0 10px #22d3ee;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.preloader.flash .pl-core {
+  animation: pl-flash .3s ease-out forwards;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pl-core-in { from { opacity: 0; transform: scale(.6) rotate(-30deg); } }
+@keyframes pl-breathe { to { text-shadow: 0 0 26px rgba(34, 211, 238, 1), 0 0 60px rgba(167, 139, 250, .6); } }
+@keyframes pl-fade-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes pl-flash { to { transform: scale(1.35); filter: brightness(2); opacity: 0; } }
+
+/* ── Ambient background (whole site) ─────────────────────── */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
+}
+
+:root { --grid-line: rgba(148, 163, 184, .045); --violet: #a78bfa; }
+[data-theme="light"] { --grid-line: rgba(15, 23, 42, .05); --violet: #7c3aed; }
+
+.blob {
+  position: absolute;
+  width: 46vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .16;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+
+.b1 { background: var(--accent); top: -18vmax; left: -12vmax; }
+.b2 { background: var(--violet); top: 30vh; right: -18vmax; animation-duration: 32s; animation-delay: -8s; }
+.b3 { background: #3b82f6; bottom: -22vmax; left: 25vw; animation-duration: 38s; animation-delay: -16s; opacity: .1; }
+
+[data-theme="light"] .blob { opacity: .1; }
+
+@keyframes drift {
+  33% { transform: translate(8vw, 6vh) scale(1.1); }
+  66% { transform: translate(-6vw, 10vh) scale(.92); }
+  100% { transform: translate(4vw, -6vh) scale(1.05); }
+}
+
+/* Let the ambient layer show through the alternate sections */
+.section-alt {
+  background: color-mix(in srgb, var(--bg-alt) 72%, transparent);
+}
+
+/* ── Scroll progress & cursor glow ───────────────────────── */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  background: linear-gradient(90deg, var(--violet), var(--accent));
+  box-shadow: 0 0 10px var(--glow);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.cursor-glow {
+  position: fixed;
+  top: -200px;
+  left: -200px;
+  width: 400px;
+  height: 400px;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--accent-soft), transparent 65%);
+  opacity: 0;
+  transition: opacity .4s;
+}
+
+.cursor-glow.on {
+  opacity: 1;
+}
+
+/* ── Hero: neural-network canvas + entrance ──────────────── */
+.hero {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+.hero h1 span {
+  background: linear-gradient(100deg, var(--accent) 0%, var(--violet) 45%, var(--accent) 90%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -220% 0; }
+}
+
+.is-loading .hero-copy > *,
+.is-loading .hero-photo {
+  opacity: 0;
+}
+
+.ready .hero-copy > * {
+  animation: rise .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.ready .hero-copy > :nth-child(1) { animation-delay: .25s; }
+.ready .hero-copy > :nth-child(2) { animation-delay: .35s; }
+.ready .hero-copy > :nth-child(3) { animation-delay: .45s; }
+.ready .hero-copy > :nth-child(4) { animation-delay: .55s; }
+.ready .hero-copy > :nth-child(5) { animation-delay: .65s; }
+.ready .hero-copy > :nth-child(6) { animation-delay: .75s; }
+
+.ready .hero-photo {
+  animation: photo-in 1.2s .35s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(28px); filter: blur(8px); }
+}
+
+@keyframes photo-in {
+  from { opacity: 0; transform: scale(.85) rotate(-6deg); filter: blur(10px); }
+}
+
+/* Two orbit rings with satellites around the photo */
+.photo-orbit,
+.photo-orbit i {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.photo-orbit {
+  inset: -9%;
+}
+
+.photo-orbit i {
+  inset: 0;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: spin 22s linear infinite;
+}
+
+.photo-orbit i:last-child {
+  inset: 7%;
+  border: 1px solid color-mix(in srgb, var(--violet) 35%, transparent);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+
+.photo-orbit i::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.photo-orbit i:last-child::before {
+  top: -4px;
+  left: 50%;
+  background: var(--violet);
+  box-shadow: 0 0 14px var(--violet);
+}
+
+/* ── Buttons: light sweep on hover ───────────────────────── */
+.button-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.button-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform .7s;
+}
+
+.button-primary:hover::after {
+  transform: translateX(120%);
+}
+
+.button,
+.social-row a {
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), background-color .2s, color .2s, border-color .2s, box-shadow .2s;
+}
+
+/* ── Cards: cursor spotlight ─────────────────────────────── */
+.fx-spot {
+  position: relative;
+}
+
+.fx-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 45%);
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.fx-spot:hover::after {
+  opacity: 1;
+}
+
+.project-card {
+  transition: transform .25s ease-out, border-color .3s, box-shadow .3s;
+  transform-style: preserve-3d;
+}
+
+/* ── Scroll reveal: add blur + stagger ───────────────────── */
+[data-reveal] {
+  filter: blur(6px);
+  transform: translateY(32px) scale(.98);
+  transition: opacity .8s cubic-bezier(.2, .8, .2, 1), transform .8s cubic-bezier(.2, .8, .2, 1), filter .8s;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal].revealed {
+  filter: none;
+}
+
+/* ── Reduced motion: switch all of this off ──────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .preloader,
+  .hero-canvas,
+  .cursor-glow,
+  .photo-orbit {
+    display: none;
+  }
+
+  .blob {
+    animation: none;
+  }
+
+  [data-reveal] {
+    filter: none;
+  }
+}
