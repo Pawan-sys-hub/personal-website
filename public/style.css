@@ -1269,58 +1269,261 @@ svg.filled {
   .skill-group .skill-tile { opacity: 1 !important; transform: none !important; }
 }
 
-/* ── 10. Timeline (experience & education) ───────────────── */
-.timeline {
+/* ── 10. Journey (experience & education) ──────────────────
+   A centred path that draws itself while scrolling (script.js).
+   Cards alternate sides on desktop; one column on phones. */
+.journey {
+  position: relative;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.journey-line {
+  position: absolute;
+  top: 28px;
+  bottom: 28px;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--border);
+}
+
+.journey-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, var(--violet), var(--accent));
+  box-shadow: 0 0 14px var(--glow);
+  transform: scaleY(0);
+  transform-origin: top;
+  will-change: transform;
+}
+
+.journey-list {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 28px;
-  margin-left: 7px;
-  max-width: 760px;
-  border-left: 2px solid var(--border);
+  padding: 0;
+  display: grid;
+  gap: 40px;
 }
 
-.timeline-item {
+.journey-item {
   position: relative;
-  padding-bottom: 36px;
+  display: grid;
+  grid-template-columns: 1fr 56px 1fr;
+  align-items: center;
+  gap: 32px;
 }
 
-.timeline-item:last-child {
-  padding-bottom: 0;
+.journey-node {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--card);
+  color: var(--muted);
+  transition: border-color .4s, color .4s, box-shadow .4s, transform .4s cubic-bezier(.3, 1.6, .5, 1);
 }
 
-.timeline-item::before {
+.journey-node svg {
+  width: 22px;
+  height: 22px;
+}
+
+.journey-item.passed .journey-node {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 0 6px var(--accent-soft), 0 0 24px var(--glow);
+  transform: scale(1.06);
+}
+
+/* "Next step" node: spinning dashed ring */
+.journey-node.next::after {
   content: "";
   position: absolute;
-  left: -36px;
-  top: 4px;
-  width: 14px;
-  height: 14px;
+  inset: -8px;
   border-radius: 50%;
-  background: var(--bg-alt);
-  border: 2px solid var(--border-strong);
+  border: 1.5px dashed var(--accent);
+  opacity: .6;
+  animation: spin 9s linear infinite;
 }
 
-.timeline-item.current::before {
-  background: var(--accent);
+.journey-card {
+  grid-row: 1;
+  position: relative;
+  padding: 24px 26px;
+  transition: border-color .3s, transform .3s cubic-bezier(.2, .8, .2, 1), opacity .7s;
+}
+
+/* interlock the zig-zag on wide screens */
+@media (min-width: 761px) {
+  .journey-item + .journey-item { margin-top: -110px; }
+}
+
+.journey-item:nth-child(odd) .journey-card { grid-column: 1; }
+.journey-item:nth-child(even) .journey-card { grid-column: 3; }
+
+/* short connector from card to node */
+.journey-card::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 32px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--border-strong), var(--border));
+}
+
+.journey-item:nth-child(odd) .journey-card::before { right: -34px; }
+.journey-item:nth-child(even) .journey-card::before { left: -34px; transform: scaleX(-1); }
+
+.journey-item.passed .journey-card::before {
+  background: linear-gradient(90deg, var(--border-strong), var(--accent));
+}
+
+.journey-card:hover {
   border-color: var(--accent);
-  box-shadow: 0 0 0 5px var(--accent-soft);
+  transform: translateY(-4px);
 }
 
-.timeline-meta {
-  font: 500 13px var(--mono);
+.journey-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 12px;
+}
+
+.journey-when {
+  font: 500 12.5px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--muted);
 }
 
-.timeline-item h3 {
-  margin: 6px 0 6px;
-  font-size: 20px;
+.journey-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
 }
 
-.timeline-item p {
+.journey-status.open { background: rgba(34, 197, 94, .12); color: #22c55e; }
+.journey-status.progress { background: var(--accent-soft); color: var(--accent); }
+.journey-status.now { background: color-mix(in srgb, var(--violet) 14%, transparent); color: var(--violet); }
+.journey-status.done { background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted); }
+
+[data-theme="light"] .journey-status.open { color: #15803d; }
+
+.journey-status.open::before,
+.journey-status.progress::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: status-pulse 1.8s ease-out infinite;
+}
+
+.journey-status.now::before { content: "✦"; }
+.journey-status.done::before { content: "✓"; font-weight: 800; }
+
+@keyframes status-pulse {
+  0% { box-shadow: 0 0 0 0 currentColor; }
+  80%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+
+.journey-card h3 {
+  margin-bottom: 8px;
+  font-size: 21px;
+}
+
+.journey-card p {
   margin: 0;
   color: var(--muted);
+  font-size: 15.5px;
+}
+
+.journey-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.journey-tags li {
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  font: 500 12px var(--mono);
+  color: var(--text);
+}
+
+.journey-card .text-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 14.5px;
+}
+
+.journey-cta {
+  margin-top: 18px;
+  min-height: 42px;
+  gap: 8px;
+}
+
+.journey-cta svg {
+  width: 17px;
+  height: 17px;
+  transition: transform .25s;
+}
+
+.journey-cta:hover svg {
+  transform: translateX(4px);
+}
+
+/* Entrance: cards slide in from their side, nodes pop */
+.journey-item:not(.shown) .journey-card { opacity: 0; }
+.journey-item:nth-child(odd):not(.shown) .journey-card { transform: translateX(-48px); }
+.journey-item:nth-child(even):not(.shown) .journey-card { transform: translateX(48px); }
+.journey-item:not(.shown) .journey-node { transform: scale(.4); opacity: 0; }
+
+.journey-item .journey-node {
+  transition: border-color .4s, color .4s, box-shadow .4s, opacity .5s, transform .5s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.journey-item.shown .journey-card {
+  transition: border-color .3s, opacity .8s .12s, transform .8s .12s cubic-bezier(.2, .8, .2, 1);
+}
+
+.journey-item.shown .journey-card:hover {
+  transition: border-color .3s, transform .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+@media (max-width: 760px) {
+  .journey-line { left: 27px; }
+  .journey-list { gap: 28px; }
+  .journey-item { grid-template-columns: 56px 1fr; gap: 18px; align-items: start; }
+  .journey-node { grid-column: 1; }
+  .journey-item:nth-child(n) .journey-card { grid-column: 2; }
+  .journey-item:nth-child(n) .journey-card::before { left: -20px; right: auto; width: 18px; top: 28px; transform: none; }
+  .journey-item:nth-child(n):not(.shown) .journey-card { transform: translateX(32px); }
+  .journey-card { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-item .journey-card,
+  .journey-item .journey-node { opacity: 1 !important; transform: none !important; }
 }
 
 /* ── 11. Contact ─────────────────────────────────────────── */

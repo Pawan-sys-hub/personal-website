@@ -291,28 +291,92 @@
           <h2>My journey</h2>
         </div>
 
-        <ol class="timeline">
-          <li class="timeline-item current">
-            <span class="timeline-meta">Education · Expected Dec 2027</span>
-            <h3>Bachelor of Computer Application (BCA)</h3>
-            <p>Kathmandu Model College — Tribhuvan University (TU), Kathmandu, Nepal</p>
-          </li>
-          <li class="timeline-item">
-            <span class="timeline-meta">Currently learning</span>
-            <h3>AI engineering</h3>
-            <p>Learning to build AI features into real applications, starting with the Gemini-powered shopping assistant and description generator in MODA Shop.</p>
-          </li>
-          <li class="timeline-item">
-            <span class="timeline-meta">Completed</span>
-            <h3>Full-stack development</h3>
-            <p>Learned frontend and backend development (HTML, CSS, JavaScript, PHP, Laravel, MySQL) and applied it by building three full-stack projects.</p>
-          </li>
-          <li class="timeline-item">
-            <span class="timeline-meta">Completed</span>
-            <h3>UI design</h3>
-            <p>Learned design and prototyping with Figma and Canva, which I use to plan the interfaces I build.</p>
-          </li>
-        </ol>
+        <!-- Journey: a scroll-drawn path. Newest at the top.
+             Status badge classes: open · progress · now · done -->
+        <div class="journey" id="journey">
+          <div class="journey-line" aria-hidden="true"><span class="journey-fill"></span></div>
+          <ol class="journey-list">
+
+            <li class="journey-item">
+              <span class="journey-node next" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 19 19 5M19 5h-9M19 5v9" /></svg>
+              </span>
+              <article class="journey-card card">
+                <div class="journey-top">
+                  <span class="journey-status open">Open to work</span>
+                  <span class="journey-when">Next step</span>
+                </div>
+                <h3>Internship or junior developer role</h3>
+                <p>Ready to join a team, contribute to real products and keep growing as a software and AI engineer.</p>
+                <a class="button button-primary journey-cta" href="#contact">Let's talk
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" /></svg></a>
+              </article>
+            </li>
+
+            <li class="journey-item">
+              <span class="journey-node" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m12 4 10 5-10 5L2 9l10-5Z" /><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6" /></svg>
+              </span>
+              <article class="journey-card card">
+                <div class="journey-top">
+                  <span class="journey-status progress">In progress</span>
+                  <span class="journey-when">Education · Expected Dec 2027</span>
+                </div>
+                <h3>Bachelor of Computer Application (BCA)</h3>
+                <p>Kathmandu Model College — Tribhuvan University (TU), Kathmandu, Nepal.</p>
+                <ul class="journey-tags"><li>Programming</li><li>Databases</li><li>Software engineering</li><li>Web technologies</li></ul>
+              </article>
+            </li>
+
+            <li class="journey-item">
+              <span class="journey-node" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3c.5 4.2 3.8 7.5 8 8-4.2.5-7.5 3.8-8 8-.5-4.2-3.8-7.5-8-8 4.2-.5 7.5-3.8 8-8Z" /></svg>
+              </span>
+              <article class="journey-card card">
+                <div class="journey-top">
+                  <span class="journey-status now">Now learning</span>
+                  <span class="journey-when">AI engineering</span>
+                </div>
+                <h3>Building AI into real apps</h3>
+                <p>Learning to add AI where it genuinely helps users, starting with the Gemini-powered shopping assistant and description generator in MODA Shop.</p>
+                <ul class="journey-tags"><li>Google Gemini API</li><li>Prompt engineering</li><li>Python</li><li>NumPy · Pandas</li></ul>
+                <a class="text-link" href="#projects">See it in MODA Shop →</a>
+              </article>
+            </li>
+
+            <li class="journey-item">
+              <span class="journey-node" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16" /></svg>
+              </span>
+              <article class="journey-card card">
+                <div class="journey-top">
+                  <span class="journey-status done">Completed</span>
+                  <span class="journey-when">Full-stack development</span>
+                </div>
+                <h3>From database to interface</h3>
+                <p>Learned frontend and backend development and applied it by building three full-stack apps with payments, admin dashboards and APIs.</p>
+                <ul class="journey-tags"><li>Laravel</li><li>PHP</li><li>MySQL</li><li>JavaScript</li><li>HTML · CSS</li></ul>
+                <a class="text-link" href="#projects">See the projects →</a>
+              </article>
+            </li>
+
+            <li class="journey-item">
+              <span class="journey-node" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 19 5 12l3-8h8l3 8-7 7Z" /><path d="M12 19v-7M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" /></svg>
+              </span>
+              <article class="journey-card card">
+                <div class="journey-top">
+                  <span class="journey-status done">Completed</span>
+                  <span class="journey-when">UI design</span>
+                </div>
+                <h3>Designing before building</h3>
+                <p>Learned design and prototyping, which I use to plan the interfaces I build.</p>
+                <ul class="journey-tags"><li>Figma</li><li>Canva</li><li>Responsive design</li></ul>
+              </article>
+            </li>
+
+          </ol>
+        </div>
       </div>
     </section>
 

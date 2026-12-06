@@ -307,6 +307,52 @@ if (typeof SKILL_GROUPS !== "undefined") {
   }
 }
 
+// ── Journey (experience) — line draws itself while scrolling ──
+const journey = document.querySelector("#journey");
+if (journey) {
+  const fill = journey.querySelector(".journey-fill");
+  const items = [...journey.querySelectorAll(".journey-item")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // The line fills up to the middle of the screen; each node lights
+  // up once the line has reached it.
+  let ticking = false;
+  function drawLine() {
+    ticking = false;
+    const rect = journey.getBoundingClientRect();
+    const reach = innerHeight * 0.55 - rect.top;
+    const progress = Math.max(0, Math.min(1, reach / rect.height));
+    fill.style.transform = `scaleY(${reduce ? 1 : progress})`;
+    items.forEach(item => {
+      const node = item.querySelector(".journey-node");
+      const nodeY = node.getBoundingClientRect().top + node.offsetHeight / 2 - rect.top;
+      item.classList.toggle("passed", reduce || nodeY <= reach);
+    });
+  }
+  const requestDraw = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(drawLine);
+    }
+  };
+  addEventListener("scroll", requestDraw, { passive: true });
+  addEventListener("resize", requestDraw);
+  drawLine();
+
+  // Cards slide in from their side when they scroll into view.
+  if ("IntersectionObserver" in window && !reduce) {
+    const cardObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("shown");
+        cardObserver.unobserve(entry.target);
+      }
+    }), { threshold: 0.25 });
+    items.forEach(item => cardObserver.observe(item));
+  } else {
+    items.forEach(item => item.classList.add("shown"));
+  }
+}
+
 // ── Highlight the nav link of the section on screen ───────────
 const navLinks = nav.querySelectorAll("a[href^='#']");
 const sectionObserver = new IntersectionObserver(entries => {
@@ -320,7 +366,7 @@ const sectionObserver = new IntersectionObserver(entries => {
 document.querySelectorAll("section[id]").forEach(s => sectionObserver.observe(s));
 
 // ── Fade sections in while scrolling ──────────────────────────
-const revealNodes = document.querySelectorAll(".section-head, .about-layout, .skill-group, .timeline-item, .contact-layout");
+const revealNodes = document.querySelectorAll(".section-head, .about-layout, .skill-group, .contact-layout");
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   revealNodes.forEach(node => node.setAttribute("data-reveal", ""));
