@@ -383,21 +383,34 @@
     <!-- ═══════════════════ CONTACT ═══════════════════ -->
     <section class="section" id="contact">
       <div class="page-width contact-layout">
-        <div>
+        <div class="contact-intro">
           <div class="section-head">
             <span class="kicker">05 · Contact</span>
-            <h2>Let's work together.</h2>
+            <h2>Let's build something <span class="contact-shine">together.</span></h2>
             <p>I'm open to internships, junior developer roles and interesting projects. Send me a message, and I'll get back to you.</p>
           </div>
 
+          <div class="availability card">
+            <div class="availability-status"><i></i> Available for internships &amp; junior roles</div>
+            <div class="availability-time">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+              <span>Kathmandu, Nepal · <b id="local-time">--:--</b> local time</span>
+            </div>
+          </div>
+
           <ul class="contact-links">
-            <li>
+            <li class="contact-email">
               <a href="mailto:pawanpokharel523@gmail.com">
                 <span class="contact-icon">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
                 </span>
                 <span><small>Email</small>pawanpokharel523@gmail.com</span>
               </a>
+              <button class="copy-email" type="button" data-email="pawanpokharel523@gmail.com" aria-label="Copy email address">
+                <svg class="icon-copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+                <svg class="icon-done" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                <span class="copy-label">Copy</span>
+              </button>
             </li>
             <li>
               <a href="https://www.linkedin.com/in/pawanpokharel523/" target="_blank" rel="noopener noreferrer">
@@ -405,6 +418,7 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M5.2 3.3a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6ZM3.3 9.6h3.8v11.1H3.3V9.6Zm6.2 0h3.6v1.5h.1a4 4 0 0 1 3.6-2c3.8 0 4.5 2.5 4.5 5.8v5.8h-3.8v-5.1c0-1.2 0-2.8-1.8-2.8s-2.1 1.3-2.1 2.7v5.2H9.5V9.6Z" /></svg>
                 </span>
                 <span><small>LinkedIn</small>linkedin.com/in/pawanpokharel523</span>
+                <svg class="contact-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8" /></svg>
               </a>
             </li>
             <li>
@@ -413,36 +427,66 @@
                   <svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.76 2.62 1.25 3.26.96.1-.75.39-1.25.7-1.54-2.47-.28-5.07-1.23-5.07-5.5 0-1.21.43-2.21 1.15-2.99-.11-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 2.99 0 4.28-2.6 5.22-5.09 5.5.4.35.75 1.03.75 2.08v3.09c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" /></svg>
                 </span>
                 <span><small>GitHub</small>github.com/Pawan-sys-hub</span>
+                <svg class="contact-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M17 7H9M17 7v8" /></svg>
               </a>
             </li>
           </ul>
         </div>
 
-        <form class="card contact-form" id="contact-form" novalidate>
-          <div class="form-row">
-            <label>
-              Your name
-              <input id="name" name="name" autocomplete="name" placeholder="Name" required maxlength="100">
-            </label>
-            <label>
-              Your email
-              <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required
-                maxlength="254">
-            </label>
-          </div>
+        <div class="form-shell">
+          <form class="card contact-form" id="contact-form" novalidate>
+            <div class="form-title">
+              <h3>Send a message</h3>
+              <p>Pick a topic, then tell me a bit about it.</p>
+            </div>
 
-          <label>
-            Your message
-            <textarea id="message" name="message" rows="6" placeholder="Tell me about the role or project…" required
-              maxlength="5000"></textarea>
-          </label>
+            <fieldset class="topic-chips">
+              <legend class="sr-only">Topic</legend>
+              <label><input type="radio" name="topic" value="Internship" checked><span>Internship</span></label>
+              <label><input type="radio" name="topic" value="Junior role"><span>Junior role</span></label>
+              <label><input type="radio" name="topic" value="Freelance project"><span>Freelance project</span></label>
+              <label><input type="radio" name="topic" value="Just saying hi"><span>Just saying hi</span></label>
+            </fieldset>
 
-          <!-- Honeypot — bots fill this, real users never see it -->
-          <input class="form-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="form-row">
+              <div class="field">
+                <input id="name" name="name" autocomplete="name" placeholder=" " required maxlength="100">
+                <label for="name">Your name</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
+              </div>
+              <div class="field">
+                <input id="email" name="email" type="email" autocomplete="email" placeholder=" " required maxlength="254">
+                <label for="email">Your email</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
+              </div>
+            </div>
 
-          <button class="button button-primary" type="submit">Send message</button>
-          <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
-        </form>
+            <div class="field field-area">
+              <textarea id="message" name="message" rows="6" placeholder=" " required maxlength="5000"></textarea>
+              <label for="message">Your message</label>
+              <span class="char-count" id="char-count" aria-hidden="true">0 / 5000</span>
+            </div>
+
+            <!-- Honeypot — bots fill this, real users never see it -->
+            <input class="form-trap" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+            <div class="form-actions">
+              <button class="button button-primary send-button" type="submit">
+                <span class="send-text">Send message</span>
+                <svg class="send-plane" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z" /></svg>
+                <span class="send-spinner" aria-hidden="true"></span>
+              </button>
+              <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
+            </div>
+
+            <div class="form-success" id="form-success" hidden>
+              <svg class="success-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23" /><path d="m15 27 7.5 7.5L37.5 19" /></svg>
+              <h3>Message sent!</h3>
+              <p>Thanks for reaching out. I'll reply to <b id="success-email"></b> as soon as I can.</p>
+              <button class="button button-secondary" type="button" id="send-another">Send another message</button>
+            </div>
+          </form>
+        </div>
       </div>
     </section>
 

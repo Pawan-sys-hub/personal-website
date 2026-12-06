@@ -387,35 +387,80 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
 const WEB3FORMS_KEY = "7cb50808-d58a-407a-9ac8-b3cd6e53b911";
 const form = document.querySelector("#contact-form");
 const note = document.querySelector("#form-note");
+const sendButton = form.querySelector(".send-button");
+const successPanel = document.querySelector("#form-success");
+const messageBox = form.querySelector("#message");
+const charCount = document.querySelector("#char-count");
 
 function showNote(text, type) {
   note.textContent = text;
   note.className = "form-note " + (type || "");
 }
 
+// Live character counter for the message
+function updateCount() {
+  const n = messageBox.value.length;
+  charCount.textContent = `${n} / 5000`;
+  charCount.classList.toggle("warn", n > 4500);
+}
+messageBox.addEventListener("input", updateCount);
+
+// Clear a field's error highlight as soon as the visitor types
+form.querySelectorAll("input, textarea").forEach(field =>
+  field.addEventListener("input", () => field.closest(".field")?.classList.remove("invalid"))
+);
+
+function markInvalid(selector) {
+  const field = form.querySelector(selector).closest(".field");
+  field.classList.remove("invalid");
+  void field.offsetWidth; // restart the shake animation
+  field.classList.add("invalid");
+  form.querySelector(selector).focus();
+}
+
+function showSuccess(email) {
+  document.querySelector("#success-email").textContent = email;
+  successPanel.hidden = false;
+  form.classList.add("sent");
+}
+
+document.querySelector("#send-another").addEventListener("click", () => {
+  form.classList.remove("sent");
+  successPanel.hidden = true;
+  showNote("");
+  form.querySelector("#name").focus();
+});
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
   const name = form.querySelector("#name").value.trim();
   const email = form.querySelector("#email").value.trim();
-  const message = form.querySelector("#message").value.trim();
+  const message = messageBox.value.trim();
+  const topic = (form.querySelector("[name=topic]:checked") || {}).value || "General";
 
   // Honeypot: bots fill the hidden "website" field, people never see it.
   if (form.querySelector("[name=website]").value.trim()) {
     form.reset();
-    return showNote("Thanks — your message has been sent.", "success");
+    return showSuccess(email);
   }
 
-  if (!name || !email || !message) {
-    return showNote("Please fill in your name, email and message.", "error");
+  if (!name) {
+    markInvalid("#name");
+    return showNote("Please enter your name.", "error");
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    markInvalid("#email");
     return showNote("Please enter a valid email address.", "error");
   }
+  if (!message) {
+    markInvalid("#message");
+    return showNote("Please write a short message.", "error");
+  }
 
-  const button = form.querySelector("button[type=submit]");
-  button.disabled = true;
-  showNote("Sending your message…");
+  sendButton.disabled = true;
+  sendButton.classList.add("sending");
+  showNote("");
 
   try {
     const response = await fetch("https://api.web3forms.com/submit", {
@@ -423,8 +468,9 @@ form.addEventListener("submit", async event => {
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
         access_key: WEB3FORMS_KEY,
-        subject: `Portfolio message from ${name}`,
+        subject: `[${topic}] Portfolio message from ${name}`,
         from_name: "Pawan Pokharel — Portfolio",
+        topic,
         name,
         email,
         replyto: email,
@@ -437,10 +483,45 @@ form.addEventListener("submit", async event => {
     }
 
     form.reset();
-    showNote(result.message || "Thanks — your message has been sent.", "success");
+    updateCount();
+    showSuccess(email);
   } catch (error) {
     showNote(error.message || "Something went wrong. Please email me directly instead.", "error");
   } finally {
-    button.disabled = false;
+    sendButton.disabled = false;
+    sendButton.classList.remove("sending");
   }
 });
+
+// ── Copy email button ─────────────────────────────────────────
+document.querySelectorAll(".copy-email").forEach(button => {
+  const label = button.querySelector(".copy-label");
+  button.addEventListener("click", async () => {
+    const email = button.dataset.email;
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch (e) {
+      // Older browsers: select the text in a temporary field
+      const temp = Object.assign(document.createElement("textarea"), { value: email });
+      document.body.append(temp);
+      temp.select();
+      document.execCommand("copy");
+      temp.remove();
+    }
+    button.classList.add("copied");
+    label.textContent = "Copied!";
+    setTimeout(() => {
+      button.classList.remove("copied");
+      label.textContent = "Copy";
+    }, 1800);
+  });
+});
+
+// ── Live Kathmandu time (Nepal is UTC+5:45) ───────────────────
+const localTime = document.querySelector("#local-time");
+if (localTime) {
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kathmandu", hour: "numeric", minute: "2-digit" });
+  const tick = () => (localTime.textContent = fmt.format(new Date()));
+  tick();
+  setInterval(tick, 20000);
+}
