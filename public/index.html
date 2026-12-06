@@ -259,7 +259,7 @@
           <p>Full-stack apps I designed and built end to end. Each one has a demo video and its source code on GitHub.</p>
         </div>
 
-        <div class="project-grid" id="project-grid"></div>
+        <div class="project-list" id="project-list"></div>
 
         <p class="center">
           <a class="text-link" href="https://github.com/Pawan-sys-hub" target="_blank" rel="noopener noreferrer">See more on GitHub →</a>
@@ -425,6 +425,19 @@
       </nav>
     </div>
   </footer>
+
+  <!-- Demo-video lightbox (opened from the project showcase) -->
+  <dialog class="video-dialog" id="video-dialog" aria-label="Project demo video">
+    <div class="video-box">
+      <div class="video-bar">
+        <span class="video-title"></span>
+        <button class="icon-button video-close" type="button" aria-label="Close video">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <div class="video-frame"></div>
+    </div>
+  </dialog>
 
   <script src="data/projects.js"></script>
   <script src="script.js"></script>

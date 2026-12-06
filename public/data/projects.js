@@ -52,7 +52,7 @@ const PROJECTS = [
     github: "https://github.com/Pawan-sys-hub/Community-Issue-tracker-",
   },
   {
-    title: "Indoor Plant Store -- AI",
+    title: "Indoor Plant Store — AI",
     tagline: "Plant e-commerce",
     image: "assets/indoor-plant.webp",
     summary:

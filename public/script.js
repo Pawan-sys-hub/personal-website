@@ -46,7 +46,9 @@ nav.querySelectorAll("a").forEach(link =>
   })
 );
 
-// ── Project cards (data comes from data/projects.js) ──────────
+// ── Project showcase (data comes from data/projects.js) ──────
+// Each project is a large row: the cover poster shown in full on a
+// "stage" lit by its own colours, and the details beside it.
 
 // Small helper: create an element with a class and text
 function el(tag, className, text) {
@@ -56,52 +58,164 @@ function el(tag, className, text) {
   return node;
 }
 
-function linkButton(url, label, style) {
-  const a = el("a", "button " + style, label);
+const ICONS = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg>',
+  github: '<svg viewBox="0 0 24 24" aria-hidden="true" class="filled"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.1.67-3.75-1.32-3.75-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.68.08-.68 1.13.08 1.72 1.16 1.72 1.16 1 1.76 2.62 1.25 3.26.96.1-.75.39-1.25.7-1.54-2.47-.28-5.07-1.23-5.07-5.5 0-1.21.43-2.21 1.15-2.99-.11-.28-.5-1.42.11-2.96 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.56 0c2.1-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 2.99 0 4.28-2.6 5.22-5.09 5.5.4.35.75 1.03.75 2.08v3.09c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>',
+  live: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+};
+
+// "https://youtu.be/ID" or "youtube.com/watch?v=ID" → "ID"
+function youtubeId(url) {
+  const match = /(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/.exec(url || "");
+  return match ? match[1] : null;
+}
+
+function actionLink(url, label, icon, style) {
+  const a = el("a", "button " + style);
   a.href = url;
   a.target = "_blank";
   a.rel = "noopener noreferrer";
+  a.innerHTML = ICONS[icon];
+  a.append(label);
   return a;
 }
 
-function projectCard(project) {
-  const card = el("article", "card project-card");
+function projectShowcase(project, index, total) {
+  const number = String(index + 1).padStart(2, "0");
+  const videoId = youtubeId(project.video);
+  const hasAI = project.tags.some(t => /gemini|ai\b|openai|llm/i.test(t)) || /\bAI\b/.test(project.title + " " + project.tagline + " " + project.summary);
 
-  const imageBox = el("div", "project-image");
+  const row = el("article", "showcase" + (index % 2 ? " flip" : ""));
+  row.style.setProperty("--cover", `url("${project.image}")`);
+
+  // ── Stage: blurred colour glow + the full poster
+  const stage = el("div", "showcase-stage");
+  stage.append(el("span", "stage-glow"));
+  stage.append(el("span", "stage-grid"));
+  stage.append(el("span", "stage-number", number));
+
+  const frame = el("div", "poster");
   const img = el("img");
   img.src = project.image;
-  img.alt = `Screenshot of ${project.title}`;
+  img.alt = `Cover of ${project.title}: ${project.tagline}`;
   img.loading = "lazy";
   img.decoding = "async";
-  imageBox.append(img);
-  card.append(imageBox);
+  frame.append(img, el("span", "poster-shine"));
+  stage.append(frame);
 
-  const body = el("div", "project-body");
-  body.append(el("span", "project-tagline", project.tagline));
-  body.append(el("h3", "", project.title));
-  body.append(el("p", "project-summary", project.summary));
+  if (videoId) {
+    const play = el("button", "stage-play");
+    play.type = "button";
+    play.setAttribute("aria-label", `Play the ${project.title} demo video`);
+    play.innerHTML = ICONS.play + "<span>Watch demo</span>";
+    play.addEventListener("click", () => openVideo(videoId, project.title));
+    stage.append(play);
+  }
+  row.append(stage);
 
-  const list = el("ul", "project-built");
-  project.built.forEach(item => list.append(el("li", "", item)));
-  body.append(list);
+  // ── Details
+  const info = el("div", "showcase-info");
 
-  const tags = el("div", "tags");
+  const meta = el("div", "showcase-meta");
+  meta.append(el("span", "showcase-count", `${number} / ${String(total).padStart(2, "0")}`));
+  meta.append(el("span", "showcase-tagline", project.tagline));
+  if (hasAI) meta.append(el("span", "showcase-ai", "AI inside"));
+  info.append(meta);
+
+  info.append(el("h3", "showcase-title", project.title));
+  info.append(el("p", "showcase-summary", project.summary));
+
+  const builtHead = el("p", "showcase-label", "What I built");
+  const list = el("ul", "showcase-built");
+  project.built.forEach(item => {
+    const li = el("li");
+    li.innerHTML = ICONS.check;
+    li.append(el("span", "", item));
+    list.append(li);
+  });
+  info.append(builtHead, list);
+
+  const tags = el("div", "showcase-tags");
   project.tags.forEach(tag => tags.append(el("span", "", tag)));
-  body.append(tags);
+  info.append(tags);
 
-  const actions = el("div", "project-actions");
-  if (project.live) actions.append(linkButton(project.live, "Live Demo", "button-primary"));
-  if (project.video) actions.append(linkButton(project.video, "Watch Demo", project.live ? "button-secondary" : "button-primary"));
-  if (project.github) actions.append(linkButton(project.github, "GitHub", "button-secondary"));
-  body.append(actions);
+  const actions = el("div", "showcase-actions");
+  if (videoId) {
+    const watch = el("button", "button button-primary");
+    watch.type = "button";
+    watch.innerHTML = ICONS.play;
+    watch.append("Watch demo");
+    watch.addEventListener("click", () => openVideo(videoId, project.title));
+    actions.append(watch);
+  } else if (project.video) {
+    actions.append(actionLink(project.video, "Watch demo", "play", "button-primary"));
+  }
+  if (project.live) actions.append(actionLink(project.live, "Live site", "live", videoId || project.video ? "button-secondary" : "button-primary"));
+  if (project.github) actions.append(actionLink(project.github, "Source code", "github", "button-secondary"));
+  info.append(actions);
 
-  card.append(body);
-  return card;
+  row.append(info);
+
+  // 3D tilt of the poster following the cursor
+  if (matchMedia("(pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    stage.addEventListener("pointermove", e => {
+      const r = stage.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      stage.style.setProperty("--ry", (x * 14).toFixed(2) + "deg");
+      stage.style.setProperty("--rx", (y * -12).toFixed(2) + "deg");
+      stage.style.setProperty("--sx", ((x + 0.5) * 100).toFixed(1) + "%");
+    });
+    stage.addEventListener("pointerleave", () => {
+      stage.style.setProperty("--ry", "0deg");
+      stage.style.setProperty("--rx", "0deg");
+    });
+  }
+  return row;
 }
 
-const projectGrid = document.querySelector("#project-grid");
-if (projectGrid && typeof PROJECTS !== "undefined") {
-  PROJECTS.forEach(project => projectGrid.append(projectCard(project)));
+// ── Video lightbox (YouTube, no cookies until played) ─────────
+const videoDialog = document.querySelector("#video-dialog");
+function openVideo(id, title) {
+  if (!videoDialog || typeof videoDialog.showModal !== "function") {
+    return window.open("https://youtu.be/" + id, "_blank", "noopener");
+  }
+  const frame = videoDialog.querySelector(".video-frame");
+  videoDialog.querySelector(".video-title").textContent = title + " — demo";
+  frame.innerHTML = "";
+  const iframe = document.createElement("iframe");
+  iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+  iframe.title = title + " demo video";
+  iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  iframe.allowFullscreen = true;
+  frame.append(iframe);
+  videoDialog.showModal();
+}
+if (videoDialog) {
+  const close = () => videoDialog.close();
+  videoDialog.querySelector(".video-close").addEventListener("click", close);
+  videoDialog.addEventListener("click", e => { if (e.target === videoDialog) close(); });
+  videoDialog.addEventListener("close", () => (videoDialog.querySelector(".video-frame").innerHTML = ""));
+}
+
+const projectList = document.querySelector("#project-list");
+if (projectList && typeof PROJECTS !== "undefined") {
+  PROJECTS.forEach((project, i) => projectList.append(projectShowcase(project, i, PROJECTS.length)));
+
+  // Play each row's entrance animation when it scrolls into view.
+  const rows = projectList.querySelectorAll(".showcase");
+  if ("IntersectionObserver" in window) {
+    const rowObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+        rowObserver.unobserve(entry.target);
+      }
+    }), { threshold: 0.2 });
+    rows.forEach(row => rowObserver.observe(row));
+  } else {
+    rows.forEach(row => row.classList.add("in-view"));
+  }
 }
 
 // ── Highlight the nav link of the section on screen ───────────
@@ -117,7 +231,7 @@ const sectionObserver = new IntersectionObserver(entries => {
 document.querySelectorAll("section[id]").forEach(s => sectionObserver.observe(s));
 
 // ── Fade sections in while scrolling ──────────────────────────
-const revealNodes = document.querySelectorAll(".section-head, .about-layout, .project-card, .skill-group, .timeline-item, .contact-layout");
+const revealNodes = document.querySelectorAll(".section-head, .about-layout, .skill-group, .timeline-item, .contact-layout");
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   revealNodes.forEach(node => node.setAttribute("data-reveal", ""));
