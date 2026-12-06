@@ -525,3 +525,46 @@ if (localTime) {
   tick();
   setInterval(tick, 20000);
 }
+
+// ── Footer: back-to-top ring fills with scroll; wordmark spotlight ──
+const toTopRing = document.querySelector(".to-top-progress");
+if (toTopRing) {
+  const length = 2 * Math.PI * 21;
+  toTopRing.style.strokeDasharray = length;
+  const updateRing = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const progress = max > 0 ? Math.min(scrollY / max, 1) : 0;
+    toTopRing.style.strokeDashoffset = length * (1 - progress);
+  };
+  updateRing();
+  addEventListener("scroll", updateRing, { passive: true });
+  addEventListener("resize", updateRing);
+}
+
+const wordmark = document.querySelector("#footer-wordmark");
+
+// Scale the wordmark so it exactly fills the footer width.
+function fitWordmark() {
+  if (!wordmark) return;
+  const text = wordmark.querySelector(".wordmark-outline");
+  wordmark.style.fontSize = "";
+  const base = parseFloat(getComputedStyle(wordmark).fontSize);
+  const ratio = wordmark.clientWidth / text.scrollWidth;
+  wordmark.style.fontSize = Math.min(base * ratio, 170) + "px";
+}
+if (wordmark) {
+  fitWordmark();
+  addEventListener("resize", fitWordmark);
+  document.fonts?.ready.then(fitWordmark);
+}
+
+if (wordmark && matchMedia("(pointer: fine)").matches) {
+  wordmark.addEventListener("pointermove", e => {
+    const r = wordmark.getBoundingClientRect();
+    wordmark.style.setProperty("--wx", `${e.clientX - r.left}px`);
+    wordmark.style.setProperty("--wy", `${e.clientY - r.top}px`);
+    wordmark.classList.add("lit");
+  });
+  wordmark.addEventListener("pointerleave", () => wordmark.classList.remove("lit"));
+}
+
