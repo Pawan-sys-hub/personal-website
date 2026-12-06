@@ -218,6 +218,95 @@ if (projectList && typeof PROJECTS !== "undefined") {
   }
 }
 
+// ── Skills (data comes from data/skills.js) ──────────────────
+// A scrolling logo strip, then one card per group.
+
+// Drawings for skills that have no logo file
+const SKILL_GLYPHS = {
+  sql: '<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph" style="color:#0e7490"><ellipse cx="12" cy="5.5" rx="7.5" ry="3"/><path d="M4.5 5.5v13c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-13"/><path d="M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3"/></svg>',
+  gemini: '<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph filled"><defs><linearGradient id="gem-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#gem-g)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>',
+  prompt: '<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph" style="color:#7c3aed"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5v-9Z"/><path d="m8.5 8 2 1.75-2 1.75M12.5 11.5h3"/></svg>',
+  responsive: '<svg viewBox="0 0 24 24" aria-hidden="true" class="glyph" style="color:#0891b2"><rect x="2" y="4" width="14" height="10" rx="1.5"/><path d="M6 18h6M9 14v4"/><rect x="17" y="8" width="5.5" height="11" rx="1.2"/><path d="M19.25 16.5h1"/></svg>',
+};
+
+function skillIcon(skill) {
+  const tile = el("span", "skill-logo");
+  if (skill.logo) {
+    const img = el("img");
+    img.src = `assets/skills/${skill.logo}.svg`;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.width = img.height = 28;
+    tile.append(img);
+  } else {
+    tile.innerHTML = SKILL_GLYPHS[skill.glyph] || "";
+  }
+  return tile;
+}
+
+const skillMarquee = document.querySelector("#skill-marquee");
+const skillBento = document.querySelector("#skill-bento");
+
+if (typeof SKILL_GROUPS !== "undefined") {
+  const all = SKILL_GROUPS.flatMap(g => g.skills);
+
+  // Two rows that scroll in opposite directions. Each row's content is
+  // doubled so the loop is seamless.
+  if (skillMarquee) {
+    const half = Math.ceil(all.length / 2);
+    [all.slice(0, half), all.slice(half)].forEach((items, rowIndex) => {
+      const row = el("div", "marquee-row" + (rowIndex ? " reverse" : ""));
+      const track = el("div", "marquee-track");
+      [...items, ...items].forEach(skill => {
+        const chip = el("span", "marquee-chip" + (skill.core ? " core" : ""));
+        chip.append(skillIcon(skill), el("span", "", skill.name));
+        track.append(chip);
+      });
+      row.append(track);
+      skillMarquee.append(row);
+    });
+  }
+
+  if (skillBento) {
+    SKILL_GROUPS.forEach((group, i) => {
+      const card = el("article", "card skill-group");
+      const head = el("div", "skill-head");
+      head.append(el("span", "skill-index", String(i + 1).padStart(2, "0")));
+      const titles = el("div");
+      titles.append(el("h3", "", group.title), el("p", "skill-note", group.note));
+      head.append(titles);
+      head.append(el("span", "skill-count", `${group.skills.length} skills`));
+      card.append(head);
+
+      const list = el("ul", "skill-tiles");
+      group.skills.forEach((skill, j) => {
+        const li = el("li", "skill-tile" + (skill.core ? " core" : ""));
+        li.style.setProperty("--i", j);
+        li.append(skillIcon(skill), el("span", "skill-name", skill.name));
+        if (skill.core) li.title = "Core stack";
+        list.append(li);
+      });
+      card.append(list);
+      skillBento.append(card);
+    });
+
+    // Tiles pop in one after another when each card scrolls into view.
+    const cards = skillBento.querySelectorAll(".skill-group");
+    if ("IntersectionObserver" in window) {
+      const tileObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("lit");
+          tileObserver.unobserve(entry.target);
+        }
+      }), { threshold: 0.25 });
+      cards.forEach(card => tileObserver.observe(card));
+    } else {
+      cards.forEach(card => card.classList.add("lit"));
+    }
+  }
+}
+
 // ── Highlight the nav link of the section on screen ───────────
 const navLinks = nav.querySelectorAll("a[href^='#']");
 const sectionObserver = new IntersectionObserver(entries => {

@@ -993,26 +993,280 @@ svg.filled {
   }
 }
 
-/* ── 9. Skills ───────────────────────────────────────────── */
-.skill-grid {
+/* ── 9. Skills ───────────────────────────────────────────────
+   A two-row logo marquee, then one bento card per group.
+   Built by script.js from data/skills.js. */
+
+/* Logo tile: logos sit on a light square so every logo (even
+   black ones like GitHub) reads in both themes. */
+.skill-logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  place-items: center;
+  border-radius: 11px;
+  background: #f8fafc;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .08), 0 4px 12px -4px rgba(0, 0, 0, .35);
+}
+
+.skill-logo img,
+.skill-logo .glyph {
+  width: 24px;
+  height: 24px;
+}
+
+.skill-logo .glyph {
+  stroke-width: 1.8;
+}
+
+/* Marquee */
+.skill-marquee {
+  display: grid;
+  gap: 14px;
+  margin: 8px 0 48px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.marquee-row {
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+
+.marquee-row.reverse .marquee-track {
+  animation-direction: reverse;
+  animation-duration: 54s;
+}
+
+.skill-marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  font-weight: 600;
+  color: var(--heading);
+  white-space: nowrap;
+}
+
+.marquee-chip.core {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+@keyframes marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* Bento cards */
+.skill-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
 .skill-group {
-  padding: 24px;
-  transition: border-color .3s, transform .3s;
+  position: relative;
+  padding: 26px;
+  overflow: hidden;
+  transition: border-color .3s;
 }
 
-.skill-group:hover {
+/* moving gradient edge on hover */
+.skill-group::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--edge, 0deg), transparent 0 70%, var(--accent), var(--violet), transparent);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .4s;
+  animation: edge-spin 4s linear infinite;
+  pointer-events: none;
+}
+
+.skill-group:hover::before {
+  opacity: 1;
+}
+
+@property --edge {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes edge-spin {
+  to { --edge: 360deg; }
+}
+
+.skill-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.skill-index {
+  font: 700 30px/1 var(--mono);
+  letter-spacing: -.04em;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--accent);
+  padding-top: 2px;
+}
+
+.skill-head h3 {
+  margin-bottom: 4px;
+  font-size: 20px;
+}
+
+.skill-note {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.skill-count {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font: 500 12px var(--mono);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.skill-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+
+.skill-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--heading);
+  line-height: 1.25;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, background-color .25s;
+}
+
+.skill-tile .skill-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.skill-tile .skill-logo img,
+.skill-tile .skill-logo .glyph {
+  width: 22px;
+  height: 22px;
+}
+
+.skill-tile:hover {
+  transform: translateY(-3px);
   border-color: var(--accent);
-  transform: translateY(-4px);
+  background: var(--accent-soft);
 }
 
-.skill-group h3 {
-  margin-bottom: 16px;
-  font-size: 18px;
+.skill-tile:hover .skill-logo {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+/* core stack: glowing ring + dot */
+.skill-tile.core {
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 0 22px -6px var(--glow);
+}
+
+.skill-tile.core::after,
+.legend-dot {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.skill-tile.core::after {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+}
+
+.skill-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 28px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.legend-dot {
+  display: inline-block;
+}
+
+/* tiles pop in, one after another */
+.skill-group:not(.lit) .skill-tile {
+  opacity: 0;
+  transform: translateY(14px) scale(.92);
+}
+
+.skill-group.lit .skill-tile {
+  transition:
+    opacity .5s calc(var(--i) * 55ms + .15s),
+    transform .5s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 55ms + .15s),
+    border-color .25s, background-color .25s;
+}
+
+.skill-group.lit .skill-tile:hover {
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, background-color .25s;
+}
+
+@media (max-width: 900px) {
+  .skill-bento { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .skill-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-count { display: none; }
+  .marquee-chip { padding: 6px 14px 6px 6px; font-size: 14px; }
+  .marquee-chip .skill-logo { width: 34px; height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .skill-marquee { overflow-x: auto; }
+  .skill-group .skill-tile { opacity: 1 !important; transform: none !important; }
 }
 
 /* ── 10. Timeline (experience & education) ───────────────── */
