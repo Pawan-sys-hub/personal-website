@@ -33,6 +33,7 @@
       setTimeout(() => loader.remove(), 900);
     }
     startHeroDecode();
+    document.dispatchEvent(new Event("intro:done"));
   }
 
   function runIntro() {

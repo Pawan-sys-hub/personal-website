@@ -46,6 +46,170 @@ nav.querySelectorAll("a").forEach(link =>
   })
 );
 
+// ── Hero ──────────────────────────────────────────────────────
+const heroReduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Run once the intro animation has finished (or straight away).
+function afterIntro(callback) {
+  let done = false;
+  const run = () => { if (!done) { done = true; callback(); } };
+  if (document.documentElement.classList.contains("ready") || heroReduce) return run();
+  document.addEventListener("intro:done", run, { once: true });
+  setTimeout(run, 5500); // safety net
+}
+
+// Split the name into letters that rise in one by one. The real text
+// stays available to screen readers.
+const heroName = document.querySelector(".hero-name");
+if (heroName && !heroReduce) {
+  const text = heroName.textContent;
+  heroName.setAttribute("aria-label", text);
+  heroName.textContent = "";
+  [...text].forEach((char, i) => {
+    const span = document.createElement("span");
+    span.className = "ch";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = char === " " ? " " : char;
+    span.style.setProperty("--i", i);
+    heroName.append(span);
+  });
+  heroName.classList.add("split");
+  // Give each letter its slice of one shared gradient.
+  const placeLetters = () => {
+    const total = heroName.getBoundingClientRect().width;
+    heroName.style.setProperty("--nw", `${Math.round(total * 2.2)}px`);
+    const left = heroName.getBoundingClientRect().left;
+    heroName.querySelectorAll(".ch").forEach(ch =>
+      ch.style.setProperty("--x", `${ch.getBoundingClientRect().left - left}px`)
+    );
+  };
+  placeLetters();
+  addEventListener("resize", placeLetters);
+  document.fonts?.ready.then(placeLetters);
+}
+
+// "I build ___" — words decode from random characters, one after another.
+const rotator = document.querySelector("#rotator");
+if (rotator && !heroReduce) {
+  const words = rotator.dataset.words.split("|");
+  const glyphs = "01<>/{}[]#$%&*+=?";
+  let index = 0;
+  const scrambleTo = word => {
+    const start = performance.now();
+    const from = rotator.textContent;
+    const length = Math.max(from.length, word.length);
+    rotator.classList.add("scrambling");
+    (function step(now) {
+      const t = Math.min((now - start) / 650, 1);
+      const solved = Math.floor(t * word.length);
+      let out = word.slice(0, solved);
+      for (let i = solved; i < Math.round(length - (length - word.length) * t); i++) {
+        out += word[i] === " " ? " " : glyphs[(Math.random() * glyphs.length) | 0];
+      }
+      rotator.textContent = out;
+      if (t < 1) requestAnimationFrame(step);
+      else {
+        rotator.textContent = word;
+        rotator.classList.remove("scrambling");
+      }
+    })(start);
+  };
+  afterIntro(() => setInterval(() => {
+    if (document.hidden) return;
+    index = (index + 1) % words.length;
+    scrambleTo(words[index]);
+  }, 2800));
+}
+
+// Stats count up. The skills total comes from data/skills.js.
+const skillTotal = document.querySelector("#skill-total");
+if (skillTotal && typeof SKILL_GROUPS !== "undefined") {
+  skillTotal.dataset.count = SKILL_GROUPS.reduce((n, g) => n + g.skills.length, 0);
+}
+afterIntro(() => {
+  document.querySelectorAll(".hero-stats [data-count]").forEach((el, i) => {
+    const target = Number(el.dataset.count);
+    const prefix = el.dataset.prefix || "";
+    const pad = prefix ? 2 : 0;
+    const show = n => (el.textContent = prefix + String(n).padStart(pad, "0"));
+    if (heroReduce) return show(target);
+    const start = performance.now() + 500 + i * 150;
+    (function step(now) {
+      const t = Math.max(0, Math.min((now - start) / 1300, 1));
+      show(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(step);
+    })(performance.now());
+  });
+});
+
+// Portrait tilts with the cursor; chips and the code card drift.
+const heroPhoto = document.querySelector("#hero-photo");
+if (heroPhoto && !heroReduce && matchMedia("(pointer: fine)").matches) {
+  const hero = document.querySelector(".hero");
+  hero.addEventListener("pointermove", e => {
+    const r = heroPhoto.getBoundingClientRect();
+    const x = (e.clientX - (r.left + r.width / 2)) / innerWidth;
+    const y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    heroPhoto.style.setProperty("--px", (x * 2).toFixed(3));
+    heroPhoto.style.setProperty("--py", (y * 2).toFixed(3));
+  });
+  heroPhoto.addEventListener("pointermove", e => {
+    const r = heroPhoto.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    heroPhoto.style.setProperty("--ry", `${((x - 0.5) * 14).toFixed(2)}deg`);
+    heroPhoto.style.setProperty("--rx", `${((0.5 - y) * 12).toFixed(2)}deg`);
+    heroPhoto.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+    heroPhoto.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+  });
+  heroPhoto.addEventListener("pointerleave", () => {
+    heroPhoto.style.setProperty("--ry", "0deg");
+    heroPhoto.style.setProperty("--rx", "0deg");
+  });
+  hero.addEventListener("pointerleave", () => {
+    heroPhoto.style.setProperty("--px", 0);
+    heroPhoto.style.setProperty("--py", 0);
+  });
+}
+
+// Code card types a few snippets in a loop.
+const codeTyped = document.querySelector("#code-typed");
+if (codeTyped) {
+  const snippets = [
+    'pawan.build({ stack: "Laravel", ai: true });',
+    'const reply = await gemini.ask("find a jacket");',
+    'return idea.ship(); // from DB to UI',
+  ];
+  const escape = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const highlight = t => escape(t)
+    .replace(/(\/\/.*)$/, '<span class="c">$1</span>')
+    .replace(/("[^"]*"?)/g, '<span class="s">$1</span>')
+    .replace(/\b(const|await|return|true|false)\b/g, '<span class="k">$1</span>');
+  if (heroReduce) {
+    codeTyped.innerHTML = highlight(snippets[0]);
+  } else {
+    let s = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    afterIntro(async () => {
+      await sleep(900);
+      for (;;) {
+        const text = snippets[s];
+        for (let i = 1; i <= text.length; i++) {
+          codeTyped.innerHTML = highlight(text.slice(0, i));
+          await sleep(38 + Math.random() * 40);
+        }
+        await sleep(2600);
+        for (let i = text.length; i >= 0; i -= 2) {
+          codeTyped.innerHTML = highlight(text.slice(0, i));
+          await sleep(14);
+        }
+        await sleep(350);
+        s = (s + 1) % snippets.length;
+      }
+    });
+  }
+}
+
 // ── Project showcase (data comes from data/projects.js) ──────
 // Each project is a large row: the cover poster shown in full on a
 // "stage" lit by its own colours, and the details beside it.
