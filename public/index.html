@@ -195,31 +195,17 @@
             </a>
           </div>
           <ul class="hero-stats">
-            <li><b data-count="3">0</b><span>Full-stack apps</span></li>
+            <li><b data-count="3" id="project-total">0</b><span>Projects</span></li>
             <li><b data-count="31" id="skill-total">0</b><span>Skills &amp; tools</span></li>
             <li><b data-count="27" data-prefix="'">'00</b><span>BCA graduate</span></li>
           </ul>
         </div>
 
-        <div class="hero-photo" id="hero-photo">
+        <div class="hero-photo">
           <div class="photo-glow" aria-hidden="true"></div>
-          <div class="portrait">
-            <div class="portrait-frame">
-              <img src="assets/pawan-pokharel.webp" alt="Pawan Pokharel presenting at a podium" width="720" height="468"
-                fetchpriority="high">
-              <span class="portrait-glare" aria-hidden="true"></span>
-            </div>
-          </div>
-
-          <span class="float-chip chip-1" aria-hidden="true"><img src="assets/skills/laravel.svg" alt="">Laravel</span>
-          <span class="float-chip chip-2" aria-hidden="true"><svg viewBox="0 0 24 24" class="filled"><defs><linearGradient id="hero-gem" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#hero-gem)" d="M12 1.5c.6 5.6 4.9 9.9 10.5 10.5-5.6.6-9.9 4.9-10.5 10.5C11.4 16.9 7.1 12.6 1.5 12 7.1 11.4 11.4 7.1 12 1.5Z"/></svg>Gemini AI</span>
-          <span class="float-chip chip-3" aria-hidden="true"><img src="assets/skills/php.svg" alt="">PHP</span>
-          <span class="float-chip chip-4" aria-hidden="true"><img src="assets/skills/mysql.svg" alt="">MySQL</span>
-
-          <div class="code-card" aria-hidden="true">
-            <div class="code-dots"><i></i><i></i><i></i></div>
-            <code id="code-typed"></code><span class="code-caret"></span>
-          </div>
+          <div class="photo-orbit" aria-hidden="true"><i></i><i></i></div>
+          <img src="assets/pawan-pokharel.webp" alt="Pawan Pokharel presenting at a podium" width="720" height="468"
+            fetchpriority="high">
         </div>
 
       </div>
@@ -263,7 +249,7 @@
 
             <ul class="fact-list">
               <li><span>Studying</span><b>BCA</b></li>
-              <li><span>Projects built</span><b>3 full-stack apps</b></li>
+              <li><span>Projects built</span><b data-project-count="digits">3</b></li>
               <li><span>AI work</span><b>Google Gemini</b></li>
               <li><span>Based in</span><b>Nepal 🇳🇵</b></li>
             </ul>
@@ -379,7 +365,7 @@
                   <span class="journey-when">Full-stack development</span>
                 </div>
                 <h3>From database to interface</h3>
-                <p>Learned frontend and backend development and applied it by building three full-stack apps with payments, admin dashboards and APIs.</p>
+                <p>Learned frontend and backend development and applied it by building <span data-project-count="words">three</span> full-stack apps with payments, admin dashboards and APIs.</p>
                 <ul class="journey-tags"><li>Laravel</li><li>PHP</li><li>MySQL</li><li>JavaScript</li><li>HTML · CSS</li></ul>
                 <a class="text-link" href="#projects">See the projects →</a>
               </article>

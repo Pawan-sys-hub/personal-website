@@ -121,7 +121,20 @@ if (rotator && !heroReduce) {
   }, 2800));
 }
 
-// Stats count up. The skills total comes from data/skills.js.
+// Counts update themselves: projects from data/projects.js,
+// skills from data/skills.js. Add one there and every number follows.
+const projectCount = typeof PROJECTS !== "undefined" ? PROJECTS.length : null;
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+  "eleven", "twelve"];
+if (projectCount !== null) {
+  const projectTotal = document.querySelector("#project-total");
+  if (projectTotal) projectTotal.dataset.count = projectCount;
+  document.querySelectorAll("[data-project-count]").forEach(el => {
+    el.textContent = el.dataset.projectCount === "words"
+      ? NUMBER_WORDS[projectCount] || String(projectCount)
+      : String(projectCount);
+  });
+}
 const skillTotal = document.querySelector("#skill-total");
 if (skillTotal && typeof SKILL_GROUPS !== "undefined") {
   skillTotal.dataset.count = SKILL_GROUPS.reduce((n, g) => n + g.skills.length, 0);
@@ -141,74 +154,6 @@ afterIntro(() => {
     })(performance.now());
   });
 });
-
-// Portrait tilts with the cursor; chips and the code card drift.
-const heroPhoto = document.querySelector("#hero-photo");
-if (heroPhoto && !heroReduce && matchMedia("(pointer: fine)").matches) {
-  const hero = document.querySelector(".hero");
-  hero.addEventListener("pointermove", e => {
-    const r = heroPhoto.getBoundingClientRect();
-    const x = (e.clientX - (r.left + r.width / 2)) / innerWidth;
-    const y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
-    heroPhoto.style.setProperty("--px", (x * 2).toFixed(3));
-    heroPhoto.style.setProperty("--py", (y * 2).toFixed(3));
-  });
-  heroPhoto.addEventListener("pointermove", e => {
-    const r = heroPhoto.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width;
-    const y = (e.clientY - r.top) / r.height;
-    heroPhoto.style.setProperty("--ry", `${((x - 0.5) * 14).toFixed(2)}deg`);
-    heroPhoto.style.setProperty("--rx", `${((0.5 - y) * 12).toFixed(2)}deg`);
-    heroPhoto.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
-    heroPhoto.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
-  });
-  heroPhoto.addEventListener("pointerleave", () => {
-    heroPhoto.style.setProperty("--ry", "0deg");
-    heroPhoto.style.setProperty("--rx", "0deg");
-  });
-  hero.addEventListener("pointerleave", () => {
-    heroPhoto.style.setProperty("--px", 0);
-    heroPhoto.style.setProperty("--py", 0);
-  });
-}
-
-// Code card types a few snippets in a loop.
-const codeTyped = document.querySelector("#code-typed");
-if (codeTyped) {
-  const snippets = [
-    'pawan.build({ stack: "Laravel", ai: true });',
-    'const reply = await gemini.ask("find a jacket");',
-    'return idea.ship(); // from DB to UI',
-  ];
-  const escape = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  const highlight = t => escape(t)
-    .replace(/(\/\/.*)$/, '<span class="c">$1</span>')
-    .replace(/("[^"]*"?)/g, '<span class="s">$1</span>')
-    .replace(/\b(const|await|return|true|false)\b/g, '<span class="k">$1</span>');
-  if (heroReduce) {
-    codeTyped.innerHTML = highlight(snippets[0]);
-  } else {
-    let s = 0;
-    const sleep = ms => new Promise(r => setTimeout(r, ms));
-    afterIntro(async () => {
-      await sleep(900);
-      for (;;) {
-        const text = snippets[s];
-        for (let i = 1; i <= text.length; i++) {
-          codeTyped.innerHTML = highlight(text.slice(0, i));
-          await sleep(38 + Math.random() * 40);
-        }
-        await sleep(2600);
-        for (let i = text.length; i >= 0; i -= 2) {
-          codeTyped.innerHTML = highlight(text.slice(0, i));
-          await sleep(14);
-        }
-        await sleep(350);
-        s = (s + 1) % snippets.length;
-      }
-    });
-  }
-}
 
 // ── Project showcase (data comes from data/projects.js) ──────
 // Each project is a large row: the cover poster shown in full on a
