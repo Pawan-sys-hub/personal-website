@@ -67,4 +67,20 @@ const PROJECTS = [
     video: "https://youtu.be/DafRq_cHyfA",
     github: "https://github.com/Pawan-sys-hub/INDOORPLANT",
   },
+    {
+    title: "CEMS — College Event Management System",
+    tagline: "Campus events platform (in progress)",
+    image: "assets/cems.png",
+    summary:
+      "A full-stack web app that brings every campus event into one place: students discover and register for events, organizers check attendees in by scanning QR tickets, and admins track participation on live dashboards.",
+    built: [
+      "Custom design system with reusable Jinja2 components (event cards, stat tiles, progress rings, buttons).",
+      "Role-based layouts for students, organizers and admins, with a shared sidebar, top bar and public home page.",
+      "Planned: event search and filters, one-tap registration, QR ticket check-in and Chart.js analytics.",
+    ],
+    tags: ["Python", "Flask", "Jinja2", "Bootstrap 5", "Chart.js", "html5-qrcode"],
+    live: "",
+    video: "https://youtu.be/UuRb-OYS7zc",
+    github: "https://github.com/Pawan-sys-hub/College_Event_Management_System-",
+  },
 ];
