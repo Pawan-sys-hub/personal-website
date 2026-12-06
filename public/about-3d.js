@@ -1,16 +1,21 @@
 // ─────────────────────────────────────────────────────────────
-// ABOUT SECTION — 3D "Full-stack → AI" model (built with Three.js)
+// ABOUT SECTION — living particle orb (Three.js + custom shaders)
 //
 // What you see:
-//   • 3 glowing hexagon layers: Database, Backend, Frontend
-//   • Light particles flowing up through the layers…
-//   • …into a rotating AI core (wireframe "neural" shape + orbit rings)
+//   • ~16,000 particles on a sphere that ripples and breathes,
+//     coloured cyan → violet by a flowing noise field
+//   • A soft glowing core and tilted particle orbits around it
+//   • Floating dust in the background
+//
+// Interaction:
+//   • The orb turns towards the cursor and gets more energetic on hover
+//   • Click / tap sends a shockwave across the surface
 //
 // Performance:
-//   • Three.js is downloaded only when the About section is near
-//     the screen, so the first page load stays fast.
-//   • The animation pauses when it is off screen or the tab is hidden.
-//   • "Reduce motion" users get a still image.
+//   • Three.js loads only when the About section is near the screen.
+//   • All motion runs on the GPU; rendering pauses off screen.
+//   • Rendered at the screen's pixel density (up to 2×) for sharp edges.
+//   • "Reduce motion" users get a single still frame.
 //   • No WebGL? The simple CSS fallback stays visible.
 // ─────────────────────────────────────────────────────────────
 
@@ -27,353 +32,362 @@ if (box) {
   watcher.observe(box);
 }
 
+// 3D simplex noise (Ashima Arts / Stefan Gustavson, MIT licence)
+const NOISE = /* glsl */ `
+vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+float snoise(vec3 v){
+  const vec2 C=vec2(1.0/6.0,1.0/3.0);
+  const vec4 D=vec4(0.0,0.5,1.0,2.0);
+  vec3 i=floor(v+dot(v,C.yyy));
+  vec3 x0=v-i+dot(i,C.xxx);
+  vec3 g=step(x0.yzx,x0.xyz);
+  vec3 l=1.0-g;
+  vec3 i1=min(g.xyz,l.zxy);
+  vec3 i2=max(g.xyz,l.zxy);
+  vec3 x1=x0-i1+C.xxx;
+  vec3 x2=x0-i2+C.yyy;
+  vec3 x3=x0-D.yyy;
+  i=mod289(i);
+  vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+  float n_=0.142857142857;
+  vec3 ns=n_*D.wyz-D.xzx;
+  vec4 j=p-49.0*floor(p*ns.z*ns.z);
+  vec4 x_=floor(j*ns.z);
+  vec4 y_=floor(j-7.0*x_);
+  vec4 x=x_*ns.x+ns.yyyy;
+  vec4 y=y_*ns.x+ns.yyyy;
+  vec4 h=1.0-abs(x)-abs(y);
+  vec4 b0=vec4(x.xy,y.xy);
+  vec4 b1=vec4(x.zw,y.zw);
+  vec4 s0=floor(b0)*2.0+1.0;
+  vec4 s1=floor(b1)*2.0+1.0;
+  vec4 sh=-step(h,vec4(0.0));
+  vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
+  vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+  vec3 p0=vec3(a0.xy,h.x);
+  vec3 p1=vec3(a0.zw,h.y);
+  vec3 p2=vec3(a1.xy,h.z);
+  vec3 p3=vec3(a1.zw,h.w);
+  vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+  p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;
+  vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
+  m=m*m;
+  return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+}`;
+
 function init(THREE) {
   // ── Renderer (stop here if the device has no WebGL) ──────────
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (e) {
     return;
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(pixelRatio);
   box.append(renderer.domElement);
   box.classList.add("is-3d");
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.set(0, 0, 8.6);
 
-  // ── Colors come from the site's CSS variables ────────────────
-  const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const isLight = () => document.documentElement.dataset.theme === "light";
 
-  const accentMaterials = [];   // everything drawn in the accent color
-  const glowMaterials = [];     // additive "light" in dark mode, normal in light mode
+  // Shared uniforms: time, hover energy, click shockwave, theme colours
+  const uniforms = {
+    uTime: { value: 0 },
+    uEnergy: { value: 0 },
+    uPulse: { value: -10 },
+    uPixelRatio: { value: pixelRatio },
+    uColorA: { value: new THREE.Color() },
+    uColorB: { value: new THREE.Color() },
+    uColorC: { value: new THREE.Color() },
+    uLight: { value: 0 },
+  };
 
-  // Soft round dot, used for particles and node points
-  const dotTexture = makeTexture(64, ctx => {
-    const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(255,255,255,1)");
-    g.addColorStop(0.35, "rgba(255,255,255,.8)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 64, 64);
-  });
-
-  // ── Lights ───────────────────────────────────────────────────
-  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
-  keyLight.position.set(3, 6, 5);
-  scene.add(keyLight);
-  const coreLight = new THREE.PointLight(0x22d3ee, 8, 7);
-  scene.add(coreLight);
-
-  // model = tilts with the mouse   |   stack = spins slowly
-  const model = new THREE.Group();
-  const stack = new THREE.Group();
-  model.add(stack);
-  scene.add(model);
-  model.position.x = -0.85;
-
-  // ── Hexagon layers ───────────────────────────────────────────
-  const plateMaterial = new THREE.MeshStandardMaterial({
-    transparent: true, opacity: 0.6, metalness: 0.45, roughness: 0.3,
-  });
-  const edgeMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.95 });
-  const detailMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.4 });
-  accentMaterials.push(edgeMaterial, detailMaterial);
-
-  const nodeMaterial = new THREE.PointsMaterial({
-    size: 0.11, map: dotTexture, transparent: true, depthWrite: false,
-  });
-  accentMaterials.push(nodeMaterial);
-  glowMaterials.push(nodeMaterial);
-
-  function hexOutline(radius, y) {
-    const points = [];
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      points.push(Math.sin(a) * radius, y, Math.cos(a) * radius);
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(points, 3));
-    return geo;
-  }
-
-  function hexPlate(radius, height) {
-    const geo = new THREE.CylinderGeometry(radius, radius, height, 6);
-    const plate = new THREE.Mesh(geo, plateMaterial);
-    plate.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), edgeMaterial));
-    // inner hexagon "circuit" on the top face + glowing nodes at its corners
-    const inner = hexOutline(radius * 0.66, height / 2 + 0.003);
-    plate.add(new THREE.LineLoop(inner, detailMaterial));
-    plate.add(new THREE.Points(inner, nodeMaterial));
-    // short traces from the inner hexagon to the outer edge
-    const traces = [];
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      traces.push(
-        Math.sin(a) * radius * 0.66, height / 2 + 0.003, Math.cos(a) * radius * 0.66,
-        Math.sin(a) * radius * 0.92, height / 2 + 0.003, Math.cos(a) * radius * 0.92,
-      );
-    }
-    const traceGeo = new THREE.BufferGeometry();
-    traceGeo.setAttribute("position", new THREE.Float32BufferAttribute(traces, 3));
-    plate.add(new THREE.LineSegments(traceGeo, detailMaterial));
-    return plate;
-  }
-
-  const layers = [
-    { y: -1.35, radius: 1.75, label: "Database · MySQL", slices: 3 },
-    { y: -0.6, radius: 1.55, label: "Backend · Laravel", slices: 1 },
-    { y: 0.12, radius: 1.35, label: "Frontend · JS", slices: 1 },
-  ];
-
-  layers.forEach(layer => {
-    layer.group = new THREE.Group();
-    layer.group.position.y = layer.y;
-    // the database layer is 3 thin slices, like a classic database icon
-    for (let s = 0; s < layer.slices; s++) {
-      const plate = hexPlate(layer.radius, layer.slices > 1 ? 0.07 : 0.16);
-      plate.position.y = (s - (layer.slices - 1) / 2) * 0.12;
-      layer.group.add(plate);
-    }
-    stack.add(layer.group);
-  });
-
-  // ── AI core ──────────────────────────────────────────────────
-  const core = new THREE.Group();
-  core.position.y = 1.4;
-  model.add(core);
-  coreLight.position.copy(core.position);
-
-  const brainGeo = new THREE.IcosahedronGeometry(0.58, 1);
-  const wireMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.85 });
-  accentMaterials.push(wireMaterial);
-  const brain = new THREE.Group();
-  brain.add(new THREE.LineSegments(new THREE.WireframeGeometry(brainGeo), wireMaterial));
-  brain.add(new THREE.Points(brainGeo, nodeMaterial));
-  core.add(brain);
-
-  const heartMaterial = new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.1, emissiveIntensity: 1.6 });
-  const heart = new THREE.Mesh(new THREE.IcosahedronGeometry(0.26, 3), heartMaterial);
-  core.add(heart);
-
-  const glowTexture = makeTexture(128, ctx => {
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, "rgba(255,255,255,.9)");
-    g.addColorStop(0.4, "rgba(255,255,255,.25)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
-  });
-  const glowMaterial = new THREE.SpriteMaterial({ map: glowTexture, transparent: true, depthWrite: false });
-  accentMaterials.push(glowMaterial);
-  glowMaterials.push(glowMaterial);
-  const glow = new THREE.Sprite(glowMaterial);
-  glow.scale.set(2.6, 2.6, 1);
-  core.add(glow);
-
-  // two tilted orbit rings, each with a small "satellite"
-  const ringMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55 });
-  const satelliteMaterial = new THREE.MeshBasicMaterial();
-  accentMaterials.push(ringMaterial, satelliteMaterial);
-  const rings = [[1.25, 0.4], [-0.9, 1.1]].map(([tiltX, tiltZ], i) => {
-    const pivot = new THREE.Group();
-    pivot.rotation.set(tiltX, 0, tiltZ);
-    const radius = 0.92 + i * 0.14;
-    pivot.add(new THREE.Mesh(new THREE.TorusGeometry(radius, 0.007, 8, 120), ringMaterial));
-    const satellite = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 16), satelliteMaterial);
-    satellite.position.x = radius;
-    pivot.add(satellite);
-    core.add(pivot);
-    return pivot;
-  });
-
-  // ── Data particles: rise through the layers into the core ────
-  const PARTICLES = 96;
-  const COLUMNS = 6;
-  const particleData = Array.from({ length: PARTICLES }, (_, i) => ({
-    column: i % COLUMNS,
-    t: Math.random(),
-    speed: 0.1 + Math.random() * 0.09,
-    wobble: Math.random() * Math.PI * 2,
-  }));
-  const particlePositions = new Float32Array(PARTICLES * 3);
-  const particleGeo = new THREE.BufferGeometry();
-  particleGeo.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-  const particleMaterial = new THREE.PointsMaterial({
-    size: 0.085, map: dotTexture, transparent: true, depthWrite: false,
-  });
-  accentMaterials.push(particleMaterial);
-  glowMaterials.push(particleMaterial);
-  stack.add(new THREE.Points(particleGeo, particleMaterial));
-
-  function updateParticles(dt, time) {
-    const bottom = -1.55;
-    const top = core.position.y;
-    particleData.forEach((p, i) => {
-      p.t = (p.t + p.speed * dt) % 1;
-      // straight up through the layers, then curve inwards into the core
-      const bend = Math.max(0, (p.t - 0.55) / 0.45);
-      const r = 1.05 * (1 - bend * bend * (3 - 2 * bend));
-      const angle = ((p.column + 0.5) / COLUMNS) * Math.PI * 2 + Math.sin(time + p.wobble) * 0.04;
-      particlePositions[i * 3] = Math.sin(angle) * r;
-      particlePositions[i * 3 + 1] = bottom + p.t * (top - bottom);
-      particlePositions[i * 3 + 2] = Math.cos(angle) * r;
-    });
-    particleGeo.attributes.position.needsUpdate = true;
-  }
-
-  // ── Labels (stay readable: they tilt but don't spin) ─────────
-  const labelItems = [
-    ...layers.map(l => ({ text: l.label, y: l.y, x: l.radius + 0.25 })),
-    { text: "AI · Google Gemini", y: core.position.y, x: 1.2, highlight: true },
-  ];
-  const leaderMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 });
-  accentMaterials.push(leaderMaterial);
-
-  labelItems.forEach(item => {
-    const canvas = document.createElement("canvas");
-    canvas.width = 640;
-    canvas.height = 80;
-    item.canvas = canvas;
-    item.texture = new THREE.CanvasTexture(canvas);
-    item.texture.colorSpace = THREE.SRGBColorSpace;
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: item.texture, transparent: true, depthWrite: false }));
-    sprite.center.set(0, 0.5);
-    sprite.scale.set(2.8, 0.35, 1);
-    sprite.position.set(item.x + 0.22, item.y, 0);
-    model.add(sprite);
-    // small leader line from the model to the label
-    const leader = new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(item.x - 0.2, item.y, 0), new THREE.Vector3(item.x + 0.15, item.y, 0),
-    ]);
-    model.add(new THREE.Line(leader, leaderMaterial));
-  });
-
-  function drawLabels() {
-    const textColor = cssVar("--heading") || "#f8fafc";
-    const accentColor = cssVar("--accent") || "#22d3ee";
-    labelItems.forEach(item => {
-      const ctx = item.canvas.getContext("2d");
-      ctx.clearRect(0, 0, 640, 80);
-      ctx.font = `${item.highlight ? 700 : 600} 42px "JetBrains Mono", ui-monospace, monospace`;
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = item.highlight ? accentColor : textColor;
-      ctx.fillText(item.text, 6, 42);
-      item.texture.needsUpdate = true;
-    });
-  }
-
-  // ── Apply theme colors (runs again when the theme changes) ───
   function applyTheme() {
     const light = isLight();
-    const accent = new THREE.Color(cssVar("--accent") || "#22d3ee");
-    accentMaterials.forEach(m => m.color.copy(accent));
-    coreLight.color.copy(accent);
-    coreLight.intensity = light ? 3 : 8;
-    heartMaterial.color.copy(accent);
-    heartMaterial.emissive.copy(accent);
-    heartMaterial.emissiveIntensity = light ? 0.5 : 1.6;
-    plateMaterial.color.set(light ? "#e3f6fa" : "#0e2738");
-    plateMaterial.opacity = light ? 0.85 : 0.6;
-    plateMaterial.metalness = light ? 0.05 : 0.45;
-    plateMaterial.roughness = light ? 0.5 : 0.3;
-    glowMaterials.forEach(m => {
-      m.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    uniforms.uLight.value = light ? 1 : 0;
+    uniforms.uColorA.value.set(light ? "#0891b2" : "#22d3ee"); // cyan
+    uniforms.uColorB.value.set(light ? "#7c3aed" : "#a78bfa"); // violet
+    uniforms.uColorC.value.set(light ? "#2563eb" : "#e0f2fe"); // highlight
+    const blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    [orbMaterial, ringMaterial, dustMaterial, coreMaterial].forEach(m => {
+      m.blending = blending;
       m.needsUpdate = true;
     });
-    glowMaterial.opacity = light ? 0.35 : 1;
-    drawLabels();
-    render();
   }
-  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  document.fonts?.ready.then(drawLabels);
 
-  // ── Size: fit the whole model in any box shape ───────────────
+  const group = new THREE.Group();
+  scene.add(group);
+
+  // ── 1. The orb: particles on a Fibonacci sphere ─────────────
+  const ORB_COUNT = small ? 9000 : 16000;
+  const orbPositions = new Float32Array(ORB_COUNT * 3);
+  const orbRandom = new Float32Array(ORB_COUNT);
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < ORB_COUNT; i++) {
+    const y = 1 - (i / (ORB_COUNT - 1)) * 2;
+    const r = Math.sqrt(1 - y * y);
+    const theta = golden * i;
+    orbPositions.set([Math.cos(theta) * r, y, Math.sin(theta) * r], i * 3);
+    orbRandom[i] = Math.random();
+  }
+  const orbGeometry = new THREE.BufferGeometry();
+  orbGeometry.setAttribute("position", new THREE.BufferAttribute(orbPositions, 3));
+  orbGeometry.setAttribute("aRandom", new THREE.BufferAttribute(orbRandom, 1));
+
+  const orbMaterial = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      uniform float uTime, uEnergy, uPulse, uPixelRatio;
+      attribute float aRandom;
+      varying float vNoise;
+      varying float vFacing;
+      varying float vRandom;
+      varying float vWave;
+      ${NOISE}
+      void main() {
+        vec3 p = position;
+        float t = uTime * 0.22;
+        // two octaves of flowing noise push particles in and out
+        float n = snoise(p * 1.35 + vec3(t, t * 0.8, -t * 0.6));
+        float n2 = snoise(p * 3.2 - vec3(t * 1.6));
+        float amp = 0.18 + uEnergy * 0.16;
+        // click shockwave: a ring travelling from the "north pole" down
+        float since = uTime - uPulse;
+        float dist = acos(clamp(p.y, -1.0, 1.0));
+        float wave = exp(-pow((dist - since * 2.2) * 3.2, 2.0)) * exp(-since * 0.9);
+        float breathe = sin(uTime * 0.9) * 0.025;
+        float disp = 1.6 + n * amp + n2 * 0.045 + wave * 0.38 + breathe;
+        vec3 pos = p * disp;
+        vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float size = (1.6 + aRandom * 2.2) * (1.0 + wave * 1.5 + max(n, 0.0) * 0.8);
+        gl_PointSize = size * uPixelRatio * (6.5 / -mv.z);
+        vNoise = n;
+        vRandom = aRandom;
+        vWave = wave;
+        vec3 worldNormal = normalize(mat3(modelMatrix) * p);
+        vFacing = dot(worldNormal, vec3(0.0, 0.0, 1.0)) * 0.5 + 0.5;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColorA, uColorB, uColorC;
+      uniform float uLight, uTime;
+      varying float vNoise;
+      varying float vFacing;
+      varying float vRandom;
+      varying float vWave;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float d = length(c);
+        if (d > 0.5) discard;
+        float soft = smoothstep(0.5, 0.0, d);
+        float mixer = smoothstep(-0.55, 0.65, vNoise + sin(uTime * 0.3 + vRandom * 6.2831) * 0.15);
+        vec3 col = mix(uColorA, uColorB, mixer);
+        col = mix(col, uColorC, smoothstep(0.55, 1.0, vNoise) * 0.6 + vWave * 0.7);
+        // particles on the far side fade, giving real depth
+        float depth = mix(0.12, 1.0, pow(vFacing, 1.4));
+        float alpha = soft * depth * mix(0.85, 0.95, uLight);
+        gl_FragColor = vec4(col, alpha);
+      }`,
+  });
+  group.add(new THREE.Points(orbGeometry, orbMaterial));
+
+  // ── 2. Glowing core (a camera-facing sprite drawn by a shader) ─
+  const coreMaterial = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        mv.xy += position.xy;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColorA, uColorB;
+      uniform float uTime, uEnergy, uLight;
+      varying vec2 vUv;
+      void main() {
+        float d = length(vUv - 0.5) * 2.0;
+        float pulse = 0.85 + sin(uTime * 1.4) * 0.08 + uEnergy * 0.25;
+        float glow = pow(max(1.0 - d, 0.0), 2.6) * pulse;
+        vec3 col = mix(uColorB, uColorA, smoothstep(0.0, 0.7, d));
+        gl_FragColor = vec4(col, glow * mix(0.75, 0.35, uLight));
+      }`,
+  });
+  const core = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), coreMaterial);
+  group.add(core);
+
+  // ── 3. Orbit rings: particles flowing around tilted paths ────
+  const RING_COUNT = small ? 1400 : 2600;
+  const ringData = new Float32Array(RING_COUNT * 3); // ring id, angle, random
+  const ringPos = new Float32Array(RING_COUNT * 3);
+  for (let i = 0; i < RING_COUNT; i++) {
+    ringData.set([i % 3, Math.random() * Math.PI * 2, Math.random()], i * 3);
+  }
+  const ringGeometry = new THREE.BufferGeometry();
+  ringGeometry.setAttribute("position", new THREE.BufferAttribute(ringPos, 3));
+  ringGeometry.setAttribute("aData", new THREE.BufferAttribute(ringData, 3));
+  const ringMaterial = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      uniform float uTime, uPixelRatio, uEnergy;
+      attribute vec3 aData;
+      varying float vRing;
+      varying float vFade;
+      mat3 rotX(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0.,0.,c,-s,0.,s,c);}
+      mat3 rotZ(float a){float c=cos(a),s=sin(a);return mat3(c,-s,0.,s,c,0.,0.,0.,1.);}
+      void main() {
+        float ring = aData.x;
+        float speed = (0.18 + ring * 0.07) * (1.0 + uEnergy * 0.8) * (ring == 1.0 ? -1.0 : 1.0);
+        float a = aData.y + uTime * speed;
+        float radius = 2.35 + ring * 0.38 + (aData.z - 0.5) * 0.12;
+        vec3 p = vec3(cos(a) * radius, (aData.z - 0.5) * 0.05, sin(a) * radius);
+        p = rotZ(0.35 - ring * 0.55) * rotX(1.15 + ring * 0.32) * p;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        // a bright "comet" travels around each ring
+        float head = fract((a - uTime * 0.0) / 6.2831853 + ring * 0.33);
+        vFade = 0.25 + 0.75 * pow(head, 6.0);
+        gl_PointSize = (1.2 + aData.z * 1.6 + vFade * 2.0) * uPixelRatio * (6.5 / -mv.z);
+        vRing = ring;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColorA, uColorB;
+      uniform float uLight;
+      varying float vRing;
+      varying float vFade;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        vec3 col = vRing == 1.0 ? uColorB : uColorA;
+        gl_FragColor = vec4(col, smoothstep(0.5, 0.0, d) * vFade * mix(0.8, 0.9, uLight));
+      }`,
+  });
+  group.add(new THREE.Points(ringGeometry, ringMaterial));
+
+  // ── 4. Background dust ───────────────────────────────────────
+  const DUST_COUNT = small ? 250 : 500;
+  const dustPos = new Float32Array(DUST_COUNT * 3);
+  for (let i = 0; i < DUST_COUNT; i++) {
+    dustPos.set([(Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 6 - 2], i * 3);
+  }
+  const dustGeometry = new THREE.BufferGeometry();
+  dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dustMaterial = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: /* glsl */ `
+      uniform float uTime, uPixelRatio;
+      varying float vTw;
+      void main() {
+        vec3 p = position;
+        p.y += sin(uTime * 0.2 + p.x) * 0.25;
+        p.x += cos(uTime * 0.15 + p.z) * 0.2;
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        vTw = 0.4 + 0.6 * sin(uTime * 1.3 + position.x * 7.0 + position.y * 3.0) * 0.5 + 0.3;
+        gl_PointSize = 1.6 * uPixelRatio * (6.5 / -mv.z);
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColorA;
+      varying float vTw;
+      void main() {
+        float d = length(gl_PointCoord - 0.5);
+        if (d > 0.5) discard;
+        gl_FragColor = vec4(uColorA, smoothstep(0.5, 0.0, d) * vTw * 0.5);
+      }`,
+  });
+  scene.add(new THREE.Points(dustGeometry, dustMaterial));
+
+  applyTheme();
+  new MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // ── Sizing: always render at the box's real pixel size ──────
   function resize() {
     const { width, height } = box.getBoundingClientRect();
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-    const needForWidth = 6.3 / (2 * Math.tan(halfFov) * camera.aspect);
-    const needForHeight = 4.0 / (2 * Math.tan(halfFov));
-    const distance = Math.max(needForWidth, needForHeight);
-    camera.position.set(0, distance * 0.24, distance);
-    camera.lookAt(0, 0.05, 0);
     camera.updateProjectionMatrix();
-    render();
+    if (reduceMotion) render();
   }
   new ResizeObserver(resize).observe(box);
+  resize();
 
-  // ── Mouse tilt ───────────────────────────────────────────────
-  const pointer = { x: 0, y: 0 };
+  // ── Interaction ──────────────────────────────────────────────
+  const pointer = { x: 0, y: 0, inside: false };
   box.addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse") return;
-    const b = box.getBoundingClientRect();
-    pointer.x = (e.clientX - b.left) / b.width - 0.5;
-    pointer.y = (e.clientY - b.top) / b.height - 0.5;
+    const r = box.getBoundingClientRect();
+    pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    pointer.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+    pointer.inside = true;
   });
-  box.addEventListener("pointerleave", () => { pointer.x = 0; pointer.y = 0; });
+  box.addEventListener("pointerleave", () => {
+    pointer.inside = false;
+    pointer.x = pointer.y = 0;
+  });
+  box.addEventListener("pointerdown", () => {
+    uniforms.uPulse.value = uniforms.uTime.value;
+  });
 
-  // ── Animation loop ───────────────────────────────────────────
+  // ── Render loop (paused when off screen / tab hidden) ────────
   const clock = new THREE.Clock();
-  let time = 0;
-
-  function animate() {
-    const dt = Math.min(clock.getDelta(), 0.05);
-    time += dt;
-
-    stack.rotation.y += dt * 0.3;
-    layers.forEach((layer, i) => {
-      layer.group.position.y = layer.y + Math.sin(time * 1.1 + i * 0.9) * 0.035;
-    });
-
-    brain.rotation.y -= dt * 0.5;
-    brain.rotation.x += dt * 0.18;
-    heart.scale.setScalar(1 + Math.sin(time * 2.4) * 0.08);
-    core.position.y = 1.4 + Math.sin(time * 0.9) * 0.05;
-    rings[0].rotation.y += dt * 0.9;
-    rings[1].rotation.y -= dt * 0.7;
-
-    updateParticles(dt, time);
-
-    // ease towards the mouse position
-    model.rotation.y += (pointer.x * 0.6 - model.rotation.y) * 0.06;
-    model.rotation.x += (pointer.y * 0.35 - model.rotation.x) * 0.06;
-
-    render();
-  }
+  let running = false;
+  let spin = 0;
 
   function render() {
     renderer.render(scene, camera);
   }
 
-  // Only animate while visible on screen and the tab is open
-  let onScreen = false;
-  function updateLoop() {
-    const run = onScreen && !document.hidden && !reduceMotion;
-    if (run) clock.getDelta();
-    renderer.setAnimationLoop(run ? animate : null);
+  function frame() {
+    if (!running) return;
+    const dt = Math.min(clock.getDelta(), 0.05);
+    uniforms.uTime.value += dt;
+    const target = pointer.inside ? 1 : 0;
+    uniforms.uEnergy.value += (target - uniforms.uEnergy.value) * 0.04;
+
+    spin += dt * (0.12 + uniforms.uEnergy.value * 0.12);
+    group.rotation.y += (spin + pointer.x * 0.6 - group.rotation.y) * 0.06;
+    group.rotation.x += (pointer.y * 0.4 + 0.15 - group.rotation.x) * 0.06;
+
+    render();
+    requestAnimationFrame(frame);
   }
-  new IntersectionObserver(entries => {
-    onScreen = entries[0].isIntersecting;
-    updateLoop();
-  }).observe(box);
-  document.addEventListener("visibilitychange", updateLoop);
 
-  // first frame (also the still image for "reduce motion")
-  updateParticles(0, 0);
-  applyTheme();
-  resize();
+  function start() {
+    if (running || reduceMotion) return;
+    running = true;
+    clock.getDelta();
+    requestAnimationFrame(frame);
+  }
+  function stop() {
+    running = false;
+  }
 
-  // Draw on a small canvas and turn it into a texture
-  function makeTexture(size, draw) {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    draw(canvas.getContext("2d"));
-    return new THREE.CanvasTexture(canvas);
+  if (reduceMotion) {
+    uniforms.uTime.value = 12;
+    group.rotation.set(0.15, 0.6, 0);
+    render();
+  } else {
+    // A welcome shockwave the first time it appears.
+    uniforms.uPulse.value = 0.4;
+    new IntersectionObserver(([entry]) => (entry.isIntersecting && !document.hidden ? start() : stop())).observe(box);
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
   }
 }

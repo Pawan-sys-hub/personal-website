@@ -514,7 +514,8 @@ svg.filled {
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background:
-    radial-gradient(circle at 45% 35%, var(--accent-soft), transparent 65%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 60%),
+    radial-gradient(circle at 50% 50%, var(--accent-soft), transparent 75%),
     var(--card);
   overflow: hidden;
 }
@@ -525,8 +526,8 @@ svg.filled {
   width: 100%;
   height: 100%;
   display: block;
-  cursor: grab;
-  animation: fade-in 1s ease;
+  cursor: crosshair;
+  animation: fade-in 1.4s ease;
 }
 
 .about-visual-fallback {
@@ -541,18 +542,6 @@ svg.filled {
 
 .about-visual.is-3d .about-visual-fallback {
   display: none;
-}
-
-.about-visual-caption {
-  position: absolute;
-  left: 16px;
-  bottom: 14px;
-  z-index: 1;
-  font: 500 12px var(--mono);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--muted);
-  pointer-events: none;
 }
 
 .about-copy p {
