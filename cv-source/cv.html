@@ -1,0 +1,357 @@
+<!doctype html>
+<!--
+  Source for public/cv/Pawan-Pokharel-CV.pdf
+  Edit this file, then rebuild the PDF from the project folder:
+
+    google-chrome --headless=new --no-pdf-header-footer \
+      --print-to-pdf=public/cv/Pawan-Pokharel-CV.pdf cv-source/cv.html
+-->
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Pawan Pokharel — CV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 0; }
+
+    :root {
+      --ink: #0f172a;
+      --text: #334155;
+      --muted: #64748b;
+      --accent: #0e7490;
+      --accent-soft: #ecfeff;
+      --line: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      font-family: "Inter", "DejaVu Sans", sans-serif;
+      color: var(--text);
+      font-size: 9pt;
+      line-height: 1.38;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      display: grid;
+      grid-template-columns: 1fr 64mm;
+      overflow: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Header ── */
+    header {
+      grid-column: 1 / -1;
+      padding: 11mm 14mm 5.5mm;
+      border-bottom: 3px solid var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10mm;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 25pt;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1;
+    }
+
+    .role {
+      margin-top: 2.5mm;
+      color: var(--accent);
+      font-size: 11.5pt;
+      font-weight: 600;
+    }
+
+    .contact {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      text-align: right;
+      font-size: 8.8pt;
+      line-height: 1.6;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .contact b { color: var(--ink); font-weight: 600; }
+
+    /* ── Columns ── */
+    main { padding: 5mm 8mm 8mm 14mm; }
+
+    aside {
+      padding: 5mm 10mm 8mm 7mm;
+      background: #f8fafc;
+      border-left: 1px solid var(--line);
+    }
+
+    h2 {
+      margin: 0 0 2.4mm;
+      padding-bottom: 1.2mm;
+      color: var(--ink);
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section + section { margin-top: 4mm; }
+
+    p { margin: 0; }
+
+    /* ── Projects ── */
+    .project + .project { margin-top: 2.6mm; }
+
+    .project-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4mm;
+    }
+
+    h3 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 10pt;
+      font-weight: 700;
+    }
+
+    h3 span {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 9.2pt;
+    }
+
+    .links {
+      font-size: 8pt;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    ul.points {
+      margin: 1mm 0 0;
+      padding-left: 4.2mm;
+    }
+
+    ul.points li { margin-bottom: .3mm; }
+    ul.points li::marker { color: var(--accent); }
+
+    .stack {
+      margin-top: .8mm;
+      font-size: 8.4pt;
+      color: var(--muted);
+    }
+
+    .stack b { color: var(--text); font-weight: 600; }
+
+    /* ── Education ── */
+    .edu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .date { font-size: 8.6pt; color: var(--muted); white-space: nowrap; }
+    .school { color: var(--accent); font-weight: 500; }
+
+    /* ── Sidebar ── */
+    .group + .group { margin-top: 3mm; }
+
+    .group h4 {
+      margin: 0 0 1.4mm;
+      color: var(--accent);
+      font-size: 8.8pt;
+      font-weight: 700;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 1.2mm; }
+
+    .chips span {
+      padding: .5mm 2mm;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 8pt;
+      color: var(--ink);
+    }
+
+    .lang {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9pt;
+    }
+
+    .lang + .lang { margin-top: 1.2mm; }
+    .lang b { color: var(--ink); font-weight: 600; }
+    .lang span { color: var(--muted); }
+
+    .online p + p { margin-top: 1.6mm; }
+    .online b { display: block; color: var(--ink); font-weight: 600; font-size: 8.6pt; }
+    .online a { font-size: 8.2pt; white-space: nowrap; }
+
+    .interests { font-size: 9pt; }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header>
+      <div>
+        <h1>Pawan Pokharel</h1>
+        <div class="role">BCA Student · Full-Stack Developer · AI Engineering</div>
+      </div>
+      <ul class="contact">
+        <li><b>Kathmandu, Nepal</b></li>
+        <li><a href="tel:+9779866996887">+977 9866996887</a></li>
+        <li><a href="mailto:pawanpokharel523@gmail.com">pawanpokharel523@gmail.com</a></li>
+        <li><a href="https://pawan-pokharel.com.np">pawan-pokharel.com.np</a></li>
+      </ul>
+    </header>
+
+    <main>
+      <section>
+        <h2>Profile</h2>
+        <p>
+          BCA student at Kathmandu Model College and full-stack developer who builds complete web
+          applications, from the database to the interface, mostly with Laravel, PHP and MySQL. Focused on
+          AI engineering: adding AI where it genuinely helps users, such as a Google Gemini shopping
+          assistant grounded in a real product database. Looking for an internship or junior role.
+        </p>
+      </section>
+
+      <section>
+        <h2>Projects</h2>
+
+        <div class="project">
+          <div class="project-head">
+            <h3>MODA Shop <span>— AI-powered fashion e-commerce</span></h3>
+            <span class="links"><a href="https://github.com/Pawan-sys-hub/Moda-Shop">GitHub</a> · <a href="https://youtu.be/cHeJZ9gPgvw">Demo</a></span>
+          </div>
+          <ul class="points">
+            <li>Built an AI shopping assistant: Google Gemini turns a customer's question into search filters, Laravel queries MySQL, and replies use only real products, so it never invents items.</li>
+            <li>Added an AI product-description generator for admins, with human review before saving and a tone that adapts to the price.</li>
+            <li>Built the full store: cart, wishlist, coupons, order tracking, eSewa (HMAC-SHA256 signed) and Cash on Delivery checkout, and an admin dashboard with a sales chart.</li>
+          </ul>
+          <div class="stack"><b>Stack:</b> Laravel, PHP, MySQL, Google Gemini API, Bootstrap, JavaScript</div>
+        </div>
+
+        <div class="project">
+          <div class="project-head">
+            <h3>NagrikSewa <span>— Community issue tracker</span></h3>
+            <span class="links"><a href="https://github.com/Pawan-sys-hub/Community-Issue-tracker-">GitHub</a> · <a href="https://youtu.be/l0J9IMWnrLk">Demo</a></span>
+          </div>
+          <ul class="points">
+            <li>Built a platform where residents report local problems in 8 categories (roads, water, electricity, waste and more) and track them: pending → in progress → resolved.</li>
+            <li>Created an admin dashboard to manage issues and users, update statuses and view issue statistics.</li>
+            <li>Wrote PHP API endpoints for login, issues and users, with session authentication, user/admin roles and MySQL activity logs.</li>
+          </ul>
+          <div class="stack"><b>Stack:</b> PHP, MySQL, JavaScript, HTML, CSS</div>
+        </div>
+
+        <div class="project">
+          <div class="project-head">
+            <h3>Indoor Plant Store <span>— Plant e-commerce</span></h3>
+            <span class="links"><a href="https://github.com/Pawan-sys-hub/INDOORPLANT">GitHub</a> · <a href="https://youtu.be/DafRq_cHyfA">Demo</a></span>
+          </div>
+          <ul class="points">
+            <li>Built an online plant shop with a product catalogue, categories, cart, orders and customer reviews, plus an AI assistant that helps customers choose plants.</li>
+            <li>Integrated eSewa payments with signed requests and success/failure handling.</li>
+            <li>Built an admin panel to manage products, orders, users and store settings.</li>
+          </ul>
+          <div class="stack"><b>Stack:</b> Laravel, PHP, MySQL, Blade, eSewa</div>
+        </div>
+
+        <div class="project">
+          <div class="project-head">
+            <h3>Personal Portfolio <span>— pawan-pokharel.com.np</span></h3>
+            <span class="links"><a href="https://pawan-pokharel.com.np">Live</a> · <a href="https://github.com/Pawan-sys-hub/personal-website">GitHub</a></span>
+          </div>
+          <ul class="points">
+            <li>Designed and built a responsive portfolio with light/dark mode, an interactive Three.js 3D scene and a canvas-animated neural-network background.</li>
+            <li>Deployed on GitHub Pages with a custom domain, Cloudflare DNS, HTTPS and a CI workflow; data-driven project cards and SEO metadata.</li>
+          </ul>
+          <div class="stack"><b>Stack:</b> HTML, CSS, JavaScript, Three.js, GitHub Actions</div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="edu-head">
+          <h3>Bachelor of Computer Application (BCA)</h3>
+          <span class="date">Expected Dec 2027</span>
+        </div>
+        <p class="school">Kathmandu Model College — Tribhuvan University (TU)</p>
+      </section>
+
+      <section>
+        <h2>Learning</h2>
+        <ul class="points">
+          <li><b>AI engineering</b> — building AI features into real applications (Gemini API, prompt engineering) and data work with NumPy, Pandas and Matplotlib.</li>
+          <li><b>UI design</b> — planning and prototyping interfaces in Figma and Canva before building them.</li>
+        </ul>
+      </section>
+    </main>
+
+    <aside>
+      <section>
+        <h2>Skills</h2>
+        <div class="group">
+          <h4>Languages</h4>
+          <div class="chips"><span>PHP</span><span>JavaScript</span><span>Python</span><span>C#</span><span>Java</span><span>SQL</span><span>HTML</span><span>CSS</span></div>
+        </div>
+        <div class="group">
+          <h4>Web</h4>
+          <div class="chips"><span>Laravel</span><span>Blade</span><span>React</span><span>Bootstrap</span><span>Flask</span><span>.NET</span><span>Responsive design</span></div>
+        </div>
+        <div class="group">
+          <h4>AI &amp; Data</h4>
+          <div class="chips"><span>Google Gemini API</span><span>Prompt engineering</span><span>NumPy</span><span>Pandas</span><span>Matplotlib</span></div>
+        </div>
+        <div class="group">
+          <h4>Databases</h4>
+          <div class="chips"><span>MySQL</span><span>SQLite</span></div>
+        </div>
+        <div class="group">
+          <h4>Tools &amp; OS</h4>
+          <div class="chips"><span>Git</span><span>GitHub</span><span>Linux</span><span>Ubuntu</span><span>Composer</span><span>npm</span><span>VS Code</span><span>Figma</span></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Languages</h2>
+        <div class="lang"><b>Nepali</b><span>Native</span></div>
+        <div class="lang"><b>English</b><span>Proficient</span></div>
+        <div class="lang"><b>Hindi</b><span>Proficient</span></div>
+      </section>
+
+      <section class="online">
+        <h2>Find me online</h2>
+        <p><b>Portfolio</b><a href="https://pawan-pokharel.com.np">pawan-pokharel.com.np</a></p>
+        <p><b>GitHub</b><a href="https://github.com/Pawan-sys-hub">github.com/Pawan-sys-hub</a></p>
+        <p><b>LinkedIn</b><a href="https://www.linkedin.com/in/pawanpokharel523/">linkedin.com/in/pawanpokharel523</a></p>
+      </section>
+
+      <section>
+        <h2>Interests</h2>
+        <p class="interests">Software development, AI engineering and practical, user-focused technology.</p>
+      </section>
+    </aside>
+
+  </div>
+</body>
+
+</html>
