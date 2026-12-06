@@ -155,6 +155,22 @@ afterIntro(() => {
   });
 });
 
+// ── About: text and cards stagger in when the section is reached ──
+const aboutBody = document.querySelector("#about-body");
+if (aboutBody) {
+  if ("IntersectionObserver" in window) {
+    const aboutObserver = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        aboutBody.classList.add("in");
+        aboutObserver.disconnect();
+      }
+    }, { threshold: 0.2 });
+    aboutObserver.observe(aboutBody);
+  } else {
+    aboutBody.classList.add("in");
+  }
+}
+
 // ── Project showcase (data comes from data/projects.js) ──────
 // Each project is a large row: the cover poster shown in full on a
 // "stage" lit by its own colours, and the details beside it.
@@ -475,7 +491,7 @@ const sectionObserver = new IntersectionObserver(entries => {
 document.querySelectorAll("section[id]").forEach(s => sectionObserver.observe(s));
 
 // ── Fade sections in while scrolling ──────────────────────────
-const revealNodes = document.querySelectorAll(".section-head, .about-layout, .skill-group, .contact-layout");
+const revealNodes = document.querySelectorAll(".section-head, .about-visual, .skill-group, .contact-layout");
 
 if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   revealNodes.forEach(node => node.setAttribute("data-reveal", ""));
