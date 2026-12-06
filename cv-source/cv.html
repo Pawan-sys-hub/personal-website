@@ -202,7 +202,9 @@
     .online b { display: block; color: var(--ink); font-weight: 600; font-size: 8.6pt; }
     .online a { font-size: 8.2pt; white-space: nowrap; }
 
-    .interests { font-size: 9pt; }
+    .interests { font-size: 8.8pt; }
+    .interests + .interests { margin-top: 1.6mm; }
+    .interests b { color: var(--ink); font-weight: 600; }
   </style>
 </head>
 
@@ -244,7 +246,7 @@
           <ul class="points">
             <li>Built an AI shopping assistant: Google Gemini turns a customer's question into search filters, Laravel queries MySQL, and replies use only real products, so it never invents items.</li>
             <li>Added an AI product-description generator for admins, with human review before saving and a tone that adapts to the price.</li>
-            <li>Built the full store: cart, wishlist, coupons, order tracking, eSewa (HMAC-SHA256 signed) and Cash on Delivery checkout, and an admin dashboard with a sales chart.</li>
+            <li>Built the full store: cart, wishlist, coupons, order tracking, eSewa (HMAC-signed) and Cash on Delivery checkout, and an admin sales dashboard.</li>
           </ul>
           <div class="stack"><b>Stack:</b> Laravel, PHP, MySQL, Google Gemini API, Bootstrap, JavaScript</div>
         </div>
@@ -255,9 +257,9 @@
             <span class="links"><a href="https://github.com/Pawan-sys-hub/Community-Issue-tracker-">GitHub</a> · <a href="https://youtu.be/l0J9IMWnrLk">Demo</a></span>
           </div>
           <ul class="points">
-            <li>Built a platform where residents report local problems in 8 categories (roads, water, electricity, waste and more) and track them: pending → in progress → resolved.</li>
+            <li>Built a platform where residents report local problems in 8 categories (roads, water, waste and more) and track them until resolved.</li>
             <li>Created an admin dashboard to manage issues and users, update statuses and view issue statistics.</li>
-            <li>Wrote PHP API endpoints for login, issues and users, with session authentication, user/admin roles and MySQL activity logs.</li>
+            <li>Wrote PHP API endpoints with session authentication, user/admin roles and MySQL activity logs.</li>
           </ul>
           <div class="stack"><b>Stack:</b> PHP, MySQL, JavaScript, HTML, CSS</div>
         </div>
@@ -269,10 +271,21 @@
           </div>
           <ul class="points">
             <li>Built an online plant shop with a product catalogue, categories, cart, orders and customer reviews, plus an AI assistant that helps customers choose plants.</li>
-            <li>Integrated eSewa payments with signed requests and success/failure handling.</li>
-            <li>Built an admin panel to manage products, orders, users and store settings.</li>
+            <li>Integrated eSewa payments with signed requests and success/failure handling, plus an admin panel for products, orders and users.</li>
           </ul>
           <div class="stack"><b>Stack:</b> Laravel, PHP, MySQL, Blade, eSewa</div>
+        </div>
+
+        <div class="project">
+          <div class="project-head">
+            <h3>CEMS <span>— College Event Management System (in progress)</span></h3>
+            <span class="links"><a href="https://github.com/Pawan-sys-hub/College_Event_Management_System-">GitHub</a> · <a href="https://youtu.be/UuRb-OYS7zc">Demo</a></span>
+          </div>
+          <ul class="points">
+            <li>Building a platform where students discover and register for campus events, organizers check attendees in by scanning QR tickets, and admins track participation on dashboards.</li>
+            <li>Designed a reusable Jinja2 component system and role-based layouts for students, organizers and admins; search, QR check-in and Chart.js analytics are next.</li>
+          </ul>
+          <div class="stack"><b>Stack:</b> Python, Flask, Jinja2, Bootstrap 5, Chart.js, html5-qrcode</div>
         </div>
 
         <div class="project">
@@ -295,14 +308,6 @@
           <span class="date">Expected Dec 2027</span>
         </div>
         <p class="school">Kathmandu Model College — Tribhuvan University (TU)</p>
-      </section>
-
-      <section>
-        <h2>Learning</h2>
-        <ul class="points">
-          <li><b>AI engineering</b> — building AI features into real applications (Gemini API, prompt engineering) and data work with NumPy, Pandas and Matplotlib.</li>
-          <li><b>UI design</b> — planning and prototyping interfaces in Figma and Canva before building them.</li>
-        </ul>
       </section>
     </main>
 
@@ -346,8 +351,9 @@
       </section>
 
       <section>
-        <h2>Interests</h2>
-        <p class="interests">Software development, AI engineering and practical, user-focused technology.</p>
+        <h2>Focus</h2>
+        <p class="interests"><b>Now learning:</b> AI engineering — building AI features into real apps with the Gemini API and prompt engineering.</p>
+        <p class="interests"><b>Interests:</b> software development, UI design and practical, user-focused technology.</p>
       </section>
     </aside>
 
