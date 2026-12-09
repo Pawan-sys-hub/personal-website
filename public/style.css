@@ -1,6 +1,8 @@
 /* ═══════════════════════════════════════════════════════════
    PAWAN POKHAREL — PORTFOLIO STYLES
    Design: "Refined Dark" — navy + cyan, with a light mode.
+   Type: Mona Sans (wide cuts for headings) + Martian Mono for tech tags.
+   See section 18 at the end of this file.
 
    HOW COLORS WORK
    All colors are variables (--bg, --text, --accent …).
@@ -27,8 +29,8 @@
   --header-bg: rgba(11, 17, 32, .8);
   --glow: rgba(34, 211, 238, .35);
 
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Martian Mono", ui-monospace, monospace;
   --radius: 14px;
   --header-h: 68px;
   color-scheme: dark;
@@ -894,16 +896,6 @@ svg.filled {
   opacity: .4;
 }
 
-.stage-grid {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: radial-gradient(rgba(255, 255, 255, .22) 1px, transparent 1.4px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 25%, #000 75%);
-  mask-image: radial-gradient(circle at 50% 50%, transparent 25%, #000 75%);
-  opacity: .5;
-}
 
 .stage-number {
   position: absolute;
@@ -2859,16 +2851,12 @@ svg.filled {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 56px 56px;
   -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
   mask-image: radial-gradient(ellipse at 50% 30%, #000 30%, transparent 80%);
 }
 
-:root { --grid-line: rgba(148, 163, 184, .045); --violet: #a78bfa; }
-[data-theme="light"] { --grid-line: rgba(15, 23, 42, .05); --violet: #7c3aed; }
+:root { --violet: #a78bfa; }
+[data-theme="light"] { --violet: #7c3aed; }
 
 .blob {
   position: absolute;
@@ -3098,3 +3086,202 @@ svg.filled {
     filter: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   18. TYPOGRAPHY — Mona Sans
+   Mona Sans (GitHub's typeface) replaces Inter. Headings use its
+   wide cut and small labels its widest capitals; body text stays
+   at normal width. Martian Mono is used for tech tags and the
+   intro log. Colours are not touched here.
+   To tune the type, change the variables in this block.
+   ═══════════════════════════════════════════════════════════ */
+:root {
+  --display: var(--sans);
+  --h1-font: var(--display);
+  --h1-size: clamp(40px, 6.5vw, 68px);
+  --h1-wt: 800;
+  --h1-track: -.035em;
+  --h1-lh: 1.05;
+  --name-font: var(--display);
+  --name-style: normal;
+  --name-wt: var(--h1-wt);
+  --name-track: var(--h1-track);
+  --name-size: 1em;
+  --h2-size: clamp(28px, 4vw, 40px);
+  --h2-wt: 800;
+  --h2-track: -.03em;
+  --h2-lh: 1.2;
+  --h3-wt: 700;
+  --h3-track: -.02em;
+  --title-font: var(--sans);
+  --title-wt: 600;
+  --title-style: normal;
+  --lede-size: 17.5px;
+  --body-size: 16px;
+  --body-lh: 1.65;
+  --body-ff: normal;
+  --lead-font: var(--sans);
+  --lead-style: normal;
+  --label-font: var(--mono);
+  --label-size: 13px;
+  --label-wt: 500;
+  --label-case: uppercase;
+  --label-track: .08em;
+  --label-style: normal;
+  --label-caps: normal;
+  --meta-font: var(--mono);
+  --meta-case: uppercase;
+  --meta-track: .04em;
+  --meta-size: 12.5px;
+  --tag-font: var(--mono);
+  --num-font: var(--display);
+  --num-wt: 800;
+  --num-track: -.03em;
+  --btn-font: var(--sans);
+  --btn-wt: 600;
+  --btn-track: 0;
+  --nav-wt: 500;
+  --badge-font: var(--sans);
+  --badge-size: 14px;
+  --badge-wt: 600;
+  --rot-font: var(--sans);
+  --rot-style: normal;
+  --rot-wt: 700;
+  --chip-wt: 600;
+  --brand-font: var(--display);
+  --brand-wt: 700;
+}
+:root {
+  --h1-size: clamp(38px, 6vw, 64px); --h1-wt: 750; --h1-track: -.025em; --h1-lh: 1.02;
+  --h2-size: clamp(28px, 3.8vw, 40px); --h2-wt: 700; --h2-track: -.02em; --h2-lh: 1.1;
+  --h3-wt: 650; --h3-track: -.01em;
+  --label-font: var(--sans); --label-size: 11.5px; --label-wt: 650; --label-track: .16em;
+  --meta-font: var(--sans); --meta-case: none; --meta-track: 0; --meta-size: 13px;
+  --num-wt: 800; --num-track: -.02em;
+  --btn-wt: 600; --badge-wt: 600; --rot-wt: 700;
+}
+
+/* ── Hand-set text details every sample gets ──────────────
+   Balanced headlines (no lonely last word), no orphans in
+   paragraphs, real kerning, optical sizes, and numbers that
+   line up where they count. */
+body {
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
+  font-feature-settings: var(--body-ff);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
+  hanging-punctuation: first;
+}
+h1,
+h2,
+h3 { font-family: var(--display); text-wrap: balance; }
+p,
+li { text-wrap: pretty; }
+h3 { font-weight: var(--h3-wt); letter-spacing: var(--h3-track); }
+
+/* ── Hero ─────────────────────────────────────────────── */
+.hero h1 {
+  font-family: var(--h1-font);
+  font-size: var(--h1-size);
+  font-weight: var(--h1-wt);
+  letter-spacing: var(--h1-track);
+  line-height: var(--h1-lh);
+}
+.hero h1 .hero-name {
+  font-family: var(--name-font);
+  font-style: var(--name-style);
+  font-weight: var(--name-wt);
+  letter-spacing: var(--name-track);
+  font-size: var(--name-size);
+}
+.hero-title {
+  font-family: var(--title-font);
+  font-weight: var(--title-wt);
+  font-style: var(--title-style);
+}
+.hero-lede { font-size: var(--lede-size); max-width: 34em; }
+.rotator {
+  font-family: var(--rot-font);
+  font-style: var(--rot-style);
+  font-weight: var(--rot-wt);
+}
+.status-badge {
+  font-family: var(--badge-font);
+  font-size: var(--badge-size);
+  font-weight: var(--badge-wt);
+}
+.brand { font-family: var(--brand-font); font-weight: var(--brand-wt); }
+.nav-links a { font-weight: var(--nav-wt); }
+.button { font-family: var(--btn-font); font-weight: var(--btn-wt); letter-spacing: var(--btn-track); }
+
+/* ── Headings ─────────────────────────────────────────── */
+.section-head h2 {
+  font-size: var(--h2-size);
+  font-weight: var(--h2-wt);
+  letter-spacing: var(--h2-track);
+  line-height: var(--h2-lh);
+}
+.section-head p { max-width: 60ch; }
+.showcase-title,
+.form-success h3 {
+  font-weight: var(--h2-wt);
+  letter-spacing: var(--h2-track);
+}
+.about-lead { font-family: var(--lead-font); font-style: var(--lead-style); }
+
+/* ── Small labels ("01 · About", "What I built", footer) ── */
+.kicker,
+.showcase-label,
+.footer-col h3 {
+  font-family: var(--label-font);
+  font-size: var(--label-size);
+  font-weight: var(--label-wt);
+  font-style: var(--label-style);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-track);
+  font-variant-caps: var(--label-caps);
+}
+
+/* ── Meta text (taglines, dates, counts) ──────────────── */
+.showcase-tagline,
+.showcase-ai,
+.showcase-count,
+.journey-when,
+.skill-count,
+.footer-built,
+.scroll-cue {
+  font-family: var(--meta-font);
+  text-transform: var(--meta-case);
+  letter-spacing: var(--meta-track);
+  font-size: var(--meta-size);
+}
+.showcase-tags span,
+.journey-tags li,
+.tags span { font-family: var(--tag-font); }
+
+/* ── Numbers ──────────────────────────────────────────── */
+.hero-stats b,
+.stage-number,
+.skill-index,
+.footer-wordmark {
+  font-family: var(--num-font);
+  font-weight: var(--num-wt);
+  letter-spacing: var(--num-track);
+}
+.hero-stats b,
+.showcase-count,
+.char-count,
+.availability-time b,
+.pl-percent { font-variant-numeric: tabular-nums; }
+
+.marquee-chip,
+.skill-tile { font-weight: var(--chip-wt); }
+
+/* Mona's width axis: wide headings, widest label capitals */
+h1, h2, .brand,
+.hero-stats b, .stage-number, .footer-wordmark { font-stretch: 118%; }
+h3, .button { font-stretch: 108%; }
+.kicker, .showcase-label, .footer-col h3 { font-stretch: 125%; }
+.showcase-tags span, .journey-tags li { font-size: 11.5px; font-stretch: 90%; }

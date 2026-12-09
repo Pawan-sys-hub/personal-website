@@ -217,7 +217,6 @@ function projectShowcase(project, index, total) {
   // ── Stage: blurred colour glow + the full poster
   const stage = el("div", "showcase-stage");
   stage.append(el("span", "stage-glow"));
-  stage.append(el("span", "stage-grid"));
   stage.append(el("span", "stage-number", number));
 
   const frame = el("div", "poster");
