@@ -99,4 +99,21 @@ const PROJECTS = [
     video: "https://youtu.be/LDy8YT2MwvY",
     github: "https://github.com/Pawan-sys-hub/pawan-sys-hub.github.io",
   },
+    {
+    title: "Sahi Bato — Safe Migration Helper for Nepali Workers",
+    tagline: "Scam check for migrant workers (live)",
+    image: "assets/sahi-bato.png",
+    summary:
+      "A Nepali-first website, with an English version, that helps migrant workers and their families avoid recruitment and loan scams. In a few minutes they can check an agency, compare a fee with the legal limit for their country, and review their contract before they pay or borrow.",
+    built: [
+      "Five private checking tools: agency search (Fuse.js fuzzy search with links to official DoFE records), fee and loan check with live warnings such as Malaysia's recruitment halt, contract checklist, printable receipt, and an optional scam report.",
+      "Guides for 12 destination countries (legal fee, minimum salary, current status), common scam patterns, workers' rights and an FAQ, each with sources and the date checked, in Nepali and English.",
+      "Privacy by design: no accounts and no personal data; checks run on the user's phone, and the optional report goes to Supabase only after a ticked consent box.",
+    ],
+    tags: ["Astro", "TypeScript", "Fuse.js", "Supabase", "Vercel", "i18n (Nepali / English)"],
+    live: "https://sahi-bato.vercel.app/",
+    video: "https://youtu.be/b_J2GmCPbE8",
+    github: "https://github.com/Pawan-sys-hub/Sahi-Bato",
+  },
+
 ];
