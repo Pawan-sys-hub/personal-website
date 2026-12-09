@@ -83,4 +83,20 @@ const PROJECTS = [
     video: "https://youtu.be/UuRb-OYS7zc",
     github: "https://github.com/Pawan-sys-hub/College_Event_Management_System-",
   },
+  {
+    title: "Sharir — 3D Human Body Explorer",
+    tagline: "Interactive 3D anatomy for MBBS students",
+    image: "assets/sharir.png",
+    summary:
+      "A free, in-browser 3D human body that medical students can turn, zoom and peel layer by layer. Tap or search any of 1,650 parts to read its origin, insertion, action, nerve and blood supply, with clinical notes, guided tours and a quiz. No sign-up, works on phone and computer.",
+    built: [
+      "Three.js (WebGL) scene with OrbitControls and custom GLSL shaders for a beating heart, breathing lungs, blood flow, nerve signals, muscle contraction and a selection glow.",
+      "Fast picking across 1,650 parts with three-mesh-bvh; glTF models with Meshopt compression load per layer on demand (skin, bones, muscles, organs, vessels, nerves).",
+      "Hand-written anatomy database, search, floating labels, guided tours and a scored quiz, in plain HTML/CSS/JS with a phone-first layout. 3D anatomy from BodyParts3D © DBCLS (CC BY 4.0).",
+    ],
+    tags: ["JavaScript", "Three.js", "WebGL", "GLSL", "three-mesh-bvh", "glTF / Meshopt"],
+    live: "https://pawan-sys-hub.github.io",
+    video: "https://youtu.be/LDy8YT2MwvY",
+    github: "https://github.com/Pawan-sys-hub/pawan-sys-hub.github.io",
+  },
 ];
