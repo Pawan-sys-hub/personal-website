@@ -95,7 +95,7 @@ const PROJECTS = [
       "Hand-written anatomy database, search, floating labels, guided tours and a scored quiz, in plain HTML/CSS/JS with a phone-first layout. 3D anatomy from BodyParts3D © DBCLS (CC BY 4.0).",
     ],
     tags: ["JavaScript", "Three.js", "WebGL", "GLSL", "three-mesh-bvh", "glTF / Meshopt"],
-    live: "https://pawan-sys-hub.github.io",
+    live: "https://pawan-sys-hub.github.io/sharir/",
     video: "https://youtu.be/LDy8YT2MwvY",
     github: "https://github.com/Pawan-sys-hub/pawan-sys-hub.github.io",
   },
